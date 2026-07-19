@@ -1,0 +1,3059 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ClaimPilot Demo — Claims tracking &amp; insurance AR follow-up</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #fafbfc;
+        --surface: #ffffff;
+        --text: #0c1222;
+        --muted: #5c6578;
+        --border: #e8ecf2;
+        --accent: #1e4d7b;
+        --accent-hover: #163a5f;
+        --ice: #e8f4fc;
+        --ice-dark: #c5dff0;
+        --green: #059669;
+        --green-bg: #ecfdf5;
+        --green-border: #a7f3d0;
+        --amber: #b45309;
+        --amber-bg: #fffbeb;
+        --amber-border: #fde68a;
+        --red: #991b1b;
+        --red-bg: #fef2f2;
+        --red-border: #fecaca;
+        --radius: 14px;
+        --shadow: 0 1px 2px rgba(12, 18, 34, 0.04),
+          0 8px 24px rgba(12, 18, 34, 0.06);
+        --font: "DM Sans", system-ui, sans-serif;
+        --serif: "Instrument Serif", Georgia, serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: var(--font);
+        color: var(--text);
+        background: var(--bg);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      em {
+        font-family: var(--serif);
+        font-style: italic;
+        font-weight: 400;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      button {
+        font-family: var(--font);
+      }
+
+      /* Top bar */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        height: 3.5rem;
+        padding: 0 1.25rem;
+        background: rgba(250, 251, 252, 0.92);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .logo {
+        font-weight: 700;
+        font-size: 1.05rem;
+        letter-spacing: -0.03em;
+        white-space: nowrap;
+      }
+
+      .logo span {
+        font-size: 0.6875rem;
+        font-weight: 600;
+        color: var(--accent);
+        background: var(--ice);
+        border: 1px solid var(--ice-dark);
+        border-radius: 999px;
+        padding: 0.1rem 0.5rem;
+        margin-left: 0.5rem;
+        vertical-align: 2px;
+        letter-spacing: 0.02em;
+      }
+
+      .topnav {
+        display: flex;
+        gap: 0.25rem;
+        flex: 1;
+        overflow-x: auto;
+      }
+
+      .topnav button {
+        border: none;
+        background: transparent;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--muted);
+        padding: 0.45rem 0.9rem;
+        border-radius: 999px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .topnav button:hover {
+        color: var(--text);
+        background: var(--border);
+      }
+
+      .topnav button.active {
+        background: var(--text);
+        color: #fff;
+      }
+
+      .topnav button .count {
+        display: inline-block;
+        min-width: 1.15rem;
+        padding: 0 0.3rem;
+        margin-left: 0.35rem;
+        font-size: 0.6875rem;
+        border-radius: 999px;
+        background: var(--amber-bg);
+        color: var(--amber);
+        border: 1px solid var(--amber-border);
+        text-align: center;
+      }
+
+      .topbar .backlink {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+
+      .topbar .backlink:hover {
+        color: var(--text);
+      }
+
+      /* Layout */
+      .layout {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+        max-width: 1320px;
+        margin: 0 auto;
+        padding: 1.25rem;
+      }
+
+      @media (min-width: 960px) {
+        .layout {
+          grid-template-columns: 250px 1fr;
+          align-items: start;
+        }
+      }
+
+      /* Sidebar */
+      .sidebar {
+        display: grid;
+        gap: 1rem;
+      }
+
+      @media (min-width: 960px) {
+        .sidebar {
+          position: sticky;
+          top: 4.75rem;
+        }
+      }
+
+      .side-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1.1rem 1.15rem;
+        box-shadow: var(--shadow);
+      }
+
+      .side-card h3 {
+        margin: 0 0 0.75rem;
+        font-size: 0.6875rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: var(--muted);
+      }
+
+      .side-stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+      }
+
+      .side-stat strong {
+        display: block;
+        font-size: 1.35rem;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        line-height: 1.15;
+      }
+
+      .side-stat span {
+        font-size: 0.71875rem;
+        color: var(--muted);
+        line-height: 1.3;
+        display: block;
+      }
+
+      .side-stat strong.good {
+        color: var(--green);
+      }
+
+      .side-stat strong.warn {
+        color: var(--amber);
+      }
+
+      .side-stat strong.bad {
+        color: var(--red);
+      }
+
+      .conn-row {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.8125rem;
+        font-weight: 600;
+      }
+
+      .conn-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--green);
+        box-shadow: 0 0 0 3px var(--green-bg);
+      }
+
+      .conn-sub {
+        margin-top: 0.35rem;
+        font-size: 0.71875rem;
+        color: var(--muted);
+      }
+
+      /* Suite map */
+      .suite-map {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .suite-map li {
+        display: flex;
+        gap: 0.6rem;
+        align-items: baseline;
+        padding: 0.4rem 0.5rem;
+        border-radius: 8px;
+        font-size: 0.75rem;
+        color: var(--muted);
+        line-height: 1.35;
+      }
+
+      .suite-map li strong {
+        color: var(--text);
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .suite-map li .arrow {
+        color: var(--ice-dark);
+        font-weight: 700;
+      }
+
+      .suite-map li.me {
+        background: var(--green-bg);
+        border: 1px solid var(--green-border);
+        color: #065f46;
+      }
+
+      .suite-map li.me strong {
+        color: var(--green);
+      }
+
+      .activity {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        max-height: 300px;
+        overflow-y: auto;
+      }
+
+      .activity li {
+        padding: 0.5rem 0;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.75rem;
+        color: var(--muted);
+        line-height: 1.45;
+      }
+
+      .activity li:last-child {
+        border-bottom: none;
+      }
+
+      .activity li strong {
+        color: var(--text);
+        font-weight: 600;
+      }
+
+      .activity li .t {
+        display: block;
+        font-size: 0.65625rem;
+        color: var(--muted);
+        opacity: 0.8;
+      }
+
+      /* Main panels */
+      .main {
+        min-width: 0;
+      }
+
+      .panel {
+        display: none;
+      }
+
+      .panel.active {
+        display: block;
+      }
+
+      .panel-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+      }
+
+      .panel-head h1 {
+        margin: 0;
+        font-size: 1.45rem;
+        font-weight: 600;
+        letter-spacing: -0.03em;
+      }
+
+      .panel-head p {
+        margin: 0.15rem 0 0;
+        font-size: 0.84375rem;
+        color: var(--muted);
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        padding: 0.55rem 1.1rem;
+        font-size: 0.84375rem;
+        font-weight: 600;
+        border-radius: 999px;
+        border: none;
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+
+      .btn-primary {
+        background: var(--text);
+        color: #fff;
+      }
+
+      .btn-primary:hover {
+        background: var(--accent-hover);
+      }
+
+      .btn-primary:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+
+      .btn-outline {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+
+      .btn-outline:hover {
+        border-color: var(--muted);
+      }
+
+      .btn-sm {
+        padding: 0.35rem 0.8rem;
+        font-size: 0.75rem;
+      }
+
+      .btn-green {
+        background: var(--green);
+        color: #fff;
+      }
+
+      .btn-green:hover {
+        background: #047857;
+      }
+
+      /* Summary strip */
+      .sum-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1px;
+        background: var(--border);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        margin-bottom: 1.25rem;
+      }
+
+      .sum-strip > div {
+        flex: 1 1 140px;
+        background: var(--surface);
+        padding: 1rem 1.15rem;
+      }
+
+      .sum-strip strong {
+        display: block;
+        font-size: 1.45rem;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+      }
+
+      .sum-strip strong.good {
+        color: var(--green);
+      }
+
+      .sum-strip strong.warn {
+        color: var(--amber);
+      }
+
+      .sum-strip strong.bad {
+        color: var(--red);
+      }
+
+      .sum-strip span {
+        font-size: 0.71875rem;
+        color: var(--muted);
+      }
+
+      /* Aging bar */
+      .aging-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 1.1rem 1.25rem;
+        margin-bottom: 1.25rem;
+      }
+
+      .aging-card h2 {
+        margin: 0 0 0.15rem;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+
+      .aging-card .card-sub {
+        margin: 0 0 0.85rem;
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+
+      .age-bar {
+        display: flex;
+        height: 16px;
+        border-radius: 999px;
+        overflow: hidden;
+        background: var(--border);
+      }
+
+      .age-bar div {
+        transition: width 0.6s ease;
+        min-width: 2px;
+      }
+
+      .age-bar .b1 {
+        background: #4a7fb5;
+      }
+
+      .age-bar .b2 {
+        background: #d97706;
+      }
+
+      .age-bar .b3 {
+        background: #dc2626;
+      }
+
+      .age-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.5rem;
+        margin-top: 0.7rem;
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+
+      .age-legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+
+      .age-legend i {
+        width: 9px;
+        height: 9px;
+        border-radius: 3px;
+        display: inline-block;
+      }
+
+      .age-legend strong {
+        color: var(--text);
+      }
+
+      /* Table card */
+      .table-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .table-scroll {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.8125rem;
+      }
+
+      th {
+        text-align: left;
+        font-size: 0.65625rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        background: var(--bg);
+        padding: 0.6rem 0.9rem;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+      }
+
+      td {
+        padding: 0.7rem 0.9rem;
+        border-bottom: 1px solid var(--border);
+        vertical-align: middle;
+      }
+
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      tbody tr.clickable {
+        cursor: pointer;
+      }
+
+      tbody tr.clickable:hover {
+        background: var(--bg);
+      }
+
+      td .pt-name {
+        font-weight: 600;
+        display: block;
+        white-space: nowrap;
+      }
+
+      td .pt-sub {
+        font-size: 0.71875rem;
+        color: var(--muted);
+        display: block;
+        white-space: nowrap;
+      }
+
+      td.num,
+      th.num {
+        text-align: right;
+        white-space: nowrap;
+      }
+
+      td .status-note {
+        display: block;
+        font-size: 0.6875rem;
+        color: var(--muted);
+        margin-top: 0.25rem;
+        max-width: 220px;
+        line-height: 1.35;
+      }
+
+      td .row-actions {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.35rem;
+      }
+
+      @media (max-width: 1180px) {
+        td .pt-name,
+        td .pt-sub,
+        td .age-warn,
+        td .badge,
+        td .method-chip {
+          white-space: normal;
+        }
+
+        td .status-note {
+          max-width: 170px;
+        }
+
+        th,
+        td {
+          padding-left: 0.5rem;
+          padding-right: 0.5rem;
+        }
+      }
+
+      td .age-num {
+        font-weight: 700;
+      }
+
+      td .age-warn {
+        display: block;
+        font-size: 0.6875rem;
+        font-weight: 700;
+        color: var(--red);
+        white-space: nowrap;
+      }
+
+      /* Badges */
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        font-size: 0.6875rem;
+        font-weight: 700;
+        padding: 0.18rem 0.6rem;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+
+      .badge::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+      }
+
+      .badge.paid {
+        background: var(--green-bg);
+        color: var(--green);
+        border: 1px solid var(--green-border);
+      }
+
+      .badge.paid::before {
+        background: var(--green);
+      }
+
+      .badge.track {
+        background: var(--ice);
+        color: var(--accent);
+        border: 1px solid var(--ice-dark);
+      }
+
+      .badge.track::before {
+        background: var(--accent);
+      }
+
+      .badge.checking {
+        background: var(--ice);
+        color: var(--accent);
+        border: 1px solid var(--ice-dark);
+      }
+
+      .badge.checking::before {
+        background: var(--accent);
+        animation: pulse 0.9s ease-in-out infinite;
+      }
+
+      .badge.waiting {
+        background: var(--bg);
+        color: var(--muted);
+        border: 1px solid var(--border);
+      }
+
+      .badge.waiting::before {
+        background: var(--muted);
+      }
+
+      .badge.pended {
+        background: var(--amber-bg);
+        color: var(--amber);
+        border: 1px solid var(--amber-border);
+      }
+
+      .badge.pended::before {
+        background: var(--amber);
+      }
+
+      .badge.danger {
+        background: var(--red-bg);
+        color: var(--red);
+        border: 1px solid var(--red-border);
+      }
+
+      .badge.danger::before {
+        background: var(--red);
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.25;
+        }
+      }
+
+      .method-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.65625rem;
+        font-weight: 600;
+        padding: 0.12rem 0.5rem;
+        border-radius: 999px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        white-space: nowrap;
+        margin-top: 0.25rem;
+      }
+
+      /* Cards */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 1.35rem;
+      }
+
+      .card h2 {
+        margin: 0 0 0.25rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+
+      .card .card-sub {
+        margin: 0 0 1rem;
+        font-size: 0.78125rem;
+        color: var(--muted);
+      }
+
+      .cards-2 {
+        display: grid;
+        gap: 1.25rem;
+      }
+
+      @media (min-width: 860px) {
+        .cards-2 {
+          grid-template-columns: 1fr 1fr;
+          align-items: start;
+        }
+      }
+
+      .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 0.9rem 1.5rem;
+      }
+
+      .ig-item span {
+        display: block;
+        font-size: 0.625rem;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: var(--muted);
+        font-weight: 700;
+        margin-bottom: 0.1rem;
+      }
+
+      .ig-item strong {
+        font-size: 0.84375rem;
+        font-weight: 600;
+        line-height: 1.35;
+        display: block;
+      }
+
+      .ig-item strong.good {
+        color: var(--green);
+      }
+
+      .ig-item strong.warn {
+        color: var(--amber);
+      }
+
+      .ig-item strong.bad {
+        color: var(--red);
+      }
+
+      .mini-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.78125rem;
+        min-width: 0;
+      }
+
+      .mini-table th {
+        padding: 0.45rem 0.6rem;
+        font-size: 0.625rem;
+      }
+
+      .mini-table td {
+        padding: 0.5rem 0.6rem;
+        vertical-align: top;
+      }
+
+      .mini-table .num {
+        text-align: right;
+        white-space: nowrap;
+      }
+
+      .mini-table .code-cell {
+        font-size: 0.6875rem;
+        font-weight: 700;
+        color: var(--accent);
+        white-space: nowrap;
+      }
+
+      .mini-table tfoot td {
+        font-weight: 700;
+        border-top: 2px solid var(--border);
+        border-bottom: none;
+        background: var(--bg);
+      }
+
+      .ok-text {
+        color: var(--green);
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .warn-text {
+        color: var(--amber);
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .bad-text {
+        color: var(--red);
+        font-weight: 600;
+      }
+
+      .note-banner {
+        border-radius: 10px;
+        padding: 0.8rem 1rem;
+        font-size: 0.8125rem;
+        margin-bottom: 1rem;
+        line-height: 1.5;
+      }
+
+      .note-banner.warn {
+        background: var(--amber-bg);
+        border: 1px solid var(--amber-border);
+        color: var(--amber);
+      }
+
+      .note-banner.good {
+        background: var(--green-bg);
+        border: 1px solid var(--green-border);
+        color: #065f46;
+      }
+
+      .note-banner.info {
+        background: var(--ice);
+        border: 1px solid var(--ice-dark);
+        color: var(--accent-hover);
+      }
+
+      .note-banner.bad {
+        background: var(--red-bg);
+        border: 1px solid var(--red-border);
+        color: var(--red);
+      }
+
+      /* Timeline */
+      .tl {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .tl li {
+        position: relative;
+        padding: 0 0 0.9rem 1.5rem;
+        font-size: 0.8125rem;
+        line-height: 1.45;
+      }
+
+      .tl li::before {
+        content: "";
+        position: absolute;
+        left: 0.32rem;
+        top: 0.95rem;
+        bottom: -0.1rem;
+        width: 2px;
+        background: var(--border);
+      }
+
+      .tl li:last-child::before {
+        display: none;
+      }
+
+      .tl li::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0.32rem;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--ice-dark);
+        border: 2px solid var(--accent);
+      }
+
+      .tl li.warn::after {
+        background: var(--amber-bg);
+        border-color: var(--amber);
+      }
+
+      .tl li.bad::after {
+        background: var(--red-bg);
+        border-color: var(--red);
+      }
+
+      .tl li.good::after {
+        background: var(--green-bg);
+        border-color: var(--green);
+      }
+
+      .tl .tl-date {
+        display: block;
+        font-size: 0.65625rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+
+      .tl .tl-body {
+        color: var(--text);
+      }
+
+      .tl .tl-body small {
+        display: block;
+        color: var(--muted);
+        font-size: 0.71875rem;
+      }
+
+      /* Filing bar */
+      .filing-wrap {
+        margin-top: 0.35rem;
+      }
+
+      .filing-bar {
+        height: 8px;
+        border-radius: 999px;
+        background: var(--border);
+        overflow: hidden;
+      }
+
+      .filing-bar div {
+        height: 100%;
+        border-radius: 999px;
+        transition: width 0.4s;
+      }
+
+      .filing-bar .ok {
+        background: var(--green);
+      }
+
+      .filing-bar .warn {
+        background: #d97706;
+      }
+
+      .filing-bar .bad {
+        background: #dc2626;
+      }
+
+      .filing-label {
+        font-size: 0.6875rem;
+        color: var(--muted);
+        margin-top: 0.3rem;
+      }
+
+      /* Stuck queue */
+      .stuck-item {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        justify-content: space-between;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 1.15rem 1.3rem;
+        margin-bottom: 1rem;
+      }
+
+      .stuck-main {
+        flex: 1 1 380px;
+        min-width: 0;
+      }
+
+      .stuck-main h2 {
+        margin: 0 0 0.2rem;
+        font-size: 1rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+
+      .stuck-main .meta {
+        font-size: 0.75rem;
+        color: var(--muted);
+        margin-bottom: 0.6rem;
+      }
+
+      .stuck-issue {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        margin-bottom: 0.35rem;
+      }
+
+      .stuck-issue.amber {
+        color: var(--amber);
+      }
+
+      .stuck-issue.red {
+        color: var(--red);
+      }
+
+      .stuck-note {
+        font-size: 0.78125rem;
+        color: var(--muted);
+        line-height: 1.5;
+        max-width: 46rem;
+      }
+
+      .stuck-side {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.6rem;
+        flex: none;
+      }
+
+      .ap-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.71875rem;
+        font-weight: 700;
+        padding: 0.2rem 0.65rem;
+        border-radius: 999px;
+        background: var(--ice);
+        border: 1px solid var(--ice-dark);
+        color: var(--accent);
+        white-space: nowrap;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 3.5rem 1.5rem;
+        color: var(--muted);
+        font-size: 0.875rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+      }
+
+      .empty-state strong {
+        display: block;
+        font-size: 1.05rem;
+        color: var(--text);
+        margin-bottom: 0.3rem;
+      }
+
+      /* Rules / freq lists */
+      .rules-list,
+      .freq-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font-size: 0.8125rem;
+      }
+
+      .rules-list li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.45rem 0;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.75rem;
+        font-weight: 500;
+        line-height: 1.35;
+      }
+
+      .rules-list li:last-child {
+        border-bottom: none;
+      }
+
+      .freq-list li {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .freq-list li:last-child {
+        border-bottom: none;
+      }
+
+      .freq-list .fname {
+        color: var(--muted);
+      }
+
+      .freq-list .fval {
+        font-weight: 600;
+        text-align: right;
+        white-space: nowrap;
+      }
+
+      .toggle {
+        width: 30px;
+        height: 18px;
+        border-radius: 999px;
+        border: none;
+        background: var(--border);
+        position: relative;
+        cursor: pointer;
+        flex: none;
+        transition: background 0.15s;
+        padding: 0;
+      }
+
+      .toggle::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #fff;
+        transition: left 0.15s;
+        box-shadow: 0 1px 2px rgba(12, 18, 34, 0.25);
+      }
+
+      .toggle.on {
+        background: var(--green);
+      }
+
+      .toggle.on::after {
+        left: 14px;
+      }
+
+      /* Insights */
+      .ins-hero {
+        background: linear-gradient(135deg, #04785708 0%, var(--green-bg) 100%);
+        border: 1px solid var(--green-border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 1.5rem 1.6rem;
+        margin-bottom: 1.25rem;
+      }
+
+      .ins-hero-label {
+        font-size: 0.6875rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: #065f46;
+      }
+
+      .ins-hero-num {
+        font-size: clamp(2.2rem, 5vw, 3rem);
+        font-weight: 700;
+        letter-spacing: -0.04em;
+        color: var(--green);
+        line-height: 1.1;
+        margin: 0.2rem 0 0.5rem;
+      }
+
+      .ins-hero-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+
+      .ins-hero-chips span {
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.25rem 0.7rem;
+        border-radius: 999px;
+        background: #fff;
+        border: 1px solid var(--green-border);
+        color: #065f46;
+      }
+
+      .bar-chart {
+        display: flex;
+        align-items: flex-end;
+        gap: 1.1rem;
+        height: 150px;
+        padding: 0.5rem 0.25rem 0;
+      }
+
+      .bar-col {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.35rem;
+        height: 100%;
+        justify-content: flex-end;
+      }
+
+      .bar-col .bar {
+        width: 100%;
+        max-width: 54px;
+        border-radius: 6px 6px 0 0;
+        background: var(--ice-dark);
+      }
+
+      .bar-col.hot .bar {
+        background: var(--green);
+      }
+
+      .bar-col .bval {
+        font-size: 0.78125rem;
+        font-weight: 700;
+      }
+
+      .bar-col .blab {
+        font-size: 0.65625rem;
+        color: var(--muted);
+        text-align: center;
+        line-height: 1.25;
+      }
+
+      .fun-row {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.45rem 0;
+        font-size: 0.8125rem;
+      }
+
+      .fun-row .fl {
+        flex: 0 0 175px;
+        color: var(--muted);
+      }
+
+      .fun-row .fbar {
+        flex: 1;
+        height: 12px;
+        border-radius: 999px;
+        background: var(--border);
+        overflow: hidden;
+      }
+
+      .fun-row .fbar div {
+        height: 100%;
+        border-radius: 999px;
+        background: var(--accent);
+      }
+
+      .fun-row.green .fbar div {
+        background: var(--green);
+      }
+
+      .fun-row .fv {
+        flex: 0 0 90px;
+        text-align: right;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      /* Modal */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 150;
+        background: rgba(12, 18, 34, 0.45);
+        display: none;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 2.5rem 1rem;
+        overflow-y: auto;
+      }
+
+      .modal-overlay.visible {
+        display: flex;
+      }
+
+      .modal {
+        background: var(--bg);
+        border-radius: var(--radius);
+        box-shadow: 0 24px 80px rgba(12, 18, 34, 0.35);
+        width: min(880px, 100%);
+        padding: 1.5rem 1.6rem;
+        position: relative;
+      }
+
+      .modal-close {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        border-radius: 999px;
+        width: 30px;
+        height: 30px;
+        font-size: 0.9rem;
+        cursor: pointer;
+        color: var(--muted);
+      }
+
+      .modal-close:hover {
+        color: var(--text);
+        border-color: var(--muted);
+      }
+
+      .modal h1 {
+        margin: 0 0 0.15rem;
+        font-size: 1.3rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        padding-right: 2.5rem;
+      }
+
+      .modal .modal-sub {
+        margin: 0 0 1.1rem;
+        font-size: 0.8125rem;
+        color: var(--muted);
+      }
+
+      /* Tour */
+      .tour {
+        position: fixed;
+        right: 1rem;
+        bottom: 1rem;
+        z-index: 210;
+        width: min(330px, calc(100vw - 2rem));
+        background: var(--surface);
+        border: 1px solid var(--ice-dark);
+        border-radius: var(--radius);
+        box-shadow: 0 12px 40px rgba(12, 18, 34, 0.18);
+        padding: 1.1rem 1.2rem;
+        display: none;
+      }
+
+      .tour.visible {
+        display: block;
+      }
+
+      .tour h4 {
+        margin: 0 0 0.35rem;
+        font-size: 0.9375rem;
+      }
+
+      .tour p {
+        margin: 0 0 0.9rem;
+        font-size: 0.8125rem;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      .tour .tour-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .tour .tour-step {
+        font-size: 0.71875rem;
+        color: var(--muted);
+        font-weight: 600;
+      }
+
+      .demo-note {
+        text-align: center;
+        font-size: 0.71875rem;
+        color: var(--muted);
+        padding: 1.5rem 1rem 2rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="topbar">
+      <a href="index.html" class="logo"
+        >ClaimPilot<span>DEMO · Sample data</span></a
+      >
+      <nav class="topnav" aria-label="Demo sections">
+        <button data-tab="queue" class="active">Work queue</button>
+        <button data-tab="stuck">
+          Stuck claims<span class="count" id="stuck-count">0</span>
+        </button>
+        <button data-tab="automation">Automation</button>
+        <button data-tab="insights">Insights</button>
+      </nav>
+      <button class="btn btn-outline btn-sm" id="tour-btn">5-min tour</button>
+      <a href="index.html" class="backlink">← Back to site</a>
+    </div>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="side-card">
+          <h3>Insurance AR · live</h3>
+          <div class="side-stats">
+            <div class="side-stat">
+              <strong id="stat-ar">$0</strong>
+              <span>outstanding with payers</span>
+            </div>
+            <div class="side-stat">
+              <strong id="stat-claims">0</strong>
+              <span>claims being watched</span>
+            </div>
+            <div class="side-stat">
+              <strong id="stat-action" class="warn">0</strong>
+              <span>need action today</span>
+            </div>
+            <div class="side-stat">
+              <strong id="stat-confirmed" class="good">$0</strong>
+              <span>payments confirmed this session</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="side-card">
+          <h3>Practice management system</h3>
+          <div class="conn-row">
+            <span class="conn-dot"></span> Dentrix G7 · Connected
+          </div>
+          <p class="conn-sub">
+            Open claims &amp; submission dates synced 6:00 AM · filing clocks
+            started automatically
+          </p>
+        </div>
+
+        <div class="side-card">
+          <h3>Where ClaimPilot sits</h3>
+          <ul class="suite-map">
+            <li>
+              <strong>VerifyPilot</strong>
+              <span>benefits verified before the visit</span>
+            </li>
+            <li>
+              <strong>ChartPilot</strong>
+              <span>note written, claim out the door</span>
+            </li>
+            <li class="me">
+              <strong>ClaimPilot</strong>
+              <span>watches every claim until it pays</span>
+            </li>
+            <li>
+              <strong>AutoPost</strong>
+              <span>payment arrives, ledger posted</span>
+            </li>
+            <li>
+              <strong>AppealPilot</strong>
+              <span>denials get fought, not written off</span>
+            </li>
+          </ul>
+          <p class="conn-sub">
+            The middle step is the one nobody watches today — claims sit in
+            payer limbo for weeks with no owner.
+          </p>
+        </div>
+
+        <div class="side-card">
+          <h3>Activity</h3>
+          <ul class="activity" id="activity-log"></ul>
+        </div>
+      </aside>
+
+      <main class="main">
+        <!-- WORK QUEUE -->
+        <section class="panel active" id="panel-queue">
+          <div class="panel-head">
+            <div>
+              <h1>Outstanding claims · Monday, Jul 13</h1>
+              <p>
+                Every claim between "sent" and "paid" — prioritized by dollars
+                at risk · click any row for the full claim file
+              </p>
+            </div>
+            <button class="btn btn-primary" id="sweep-btn">
+              Run status sweep
+            </button>
+          </div>
+
+          <div class="sum-strip" id="queue-strip"></div>
+
+          <div class="aging-card">
+            <h2>Insurance AR aging</h2>
+            <p class="card-sub">
+              Watch the red shrink as stuck claims get worked and payments are
+              confirmed
+            </p>
+            <div class="age-bar" id="age-bar"></div>
+            <div class="age-legend" id="age-legend"></div>
+          </div>
+
+          <div class="table-card">
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Claim</th>
+                    <th>Payer</th>
+                    <th class="num">Billed</th>
+                    <th>Age</th>
+                    <th>Status</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="queue-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- STUCK -->
+        <section class="panel" id="panel-stuck">
+          <div class="panel-head">
+            <div>
+              <h1>Stuck claims</h1>
+              <p>
+                The exceptions that need a decision — each one arrives with the
+                problem diagnosed and the fix already prepared
+              </p>
+            </div>
+          </div>
+          <div id="stuck-list"></div>
+        </section>
+
+        <!-- AUTOMATION -->
+        <section class="panel" id="panel-automation">
+          <div class="panel-head">
+            <div>
+              <h1>How the watching works</h1>
+              <p>
+                ClaimPilot checks claims on a cadence that tightens as they age
+                — you control what it's allowed to do on its own
+              </p>
+            </div>
+          </div>
+
+          <div class="cards-2" style="margin-bottom: 1.25rem">
+            <div class="card">
+              <h2>Follow-up cadence</h2>
+              <p class="card-sub">
+                Older and larger claims get checked more often — no claim goes
+                two weeks without a status
+              </p>
+              <ul class="freq-list">
+                <li>
+                  <span class="fname">Clean claims</span>
+                  <span class="fval">first check day 5, then weekly</span>
+                </li>
+                <li>
+                  <span class="fname">Claims over $1,000</span>
+                  <span class="fval">every 3 days</span>
+                </li>
+                <li>
+                  <span class="fname">Pended claims</span>
+                  <span class="fval">daily until cleared</span>
+                </li>
+                <li>
+                  <span class="fname">Claims 60+ days old</span>
+                  <span class="fval">every 2 days</span>
+                </li>
+                <li>
+                  <span class="fname">Timely-filing alarm</span>
+                  <span class="fval">at 75% of the payer's limit</span>
+                </li>
+                <li>
+                  <span class="fname">Forced escalation</span>
+                  <span class="fval">at 90% of the limit</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <h2>Trust controls</h2>
+              <p class="card-sub">
+                You decide what ClaimPilot handles itself — everything else
+                waits in the stuck queue for a human
+              </p>
+              <ul class="rules-list" id="rules-list"></ul>
+            </div>
+          </div>
+
+          <div class="cards-2">
+            <div class="card">
+              <h2>How each payer gets checked</h2>
+              <p class="card-sub">
+                Electronic status requests where payers support them, portal
+                checks where they don't — and honest call sheets for the rest
+              </p>
+              <div class="table-scroll">
+                <table class="mini-table">
+                  <thead>
+                    <tr>
+                      <th>Payer</th>
+                      <th>Method</th>
+                      <th>Typical response</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Delta Dental</td>
+                      <td class="code-cell">EDI 276/277</td>
+                      <td>Instant</td>
+                    </tr>
+                    <tr>
+                      <td>MetLife</td>
+                      <td class="code-cell">EDI 276/277</td>
+                      <td>Instant</td>
+                    </tr>
+                    <tr>
+                      <td>UnitedHealthcare</td>
+                      <td class="code-cell">EDI 276/277</td>
+                      <td>Instant</td>
+                    </tr>
+                    <tr>
+                      <td>Cigna</td>
+                      <td class="code-cell">Portal check</td>
+                      <td>Nightly</td>
+                    </tr>
+                    <tr>
+                      <td>Guardian</td>
+                      <td class="code-cell">Portal check</td>
+                      <td>Nightly</td>
+                    </tr>
+                    <tr>
+                      <td>Humana</td>
+                      <td class="code-cell">EDI + portal fallback</td>
+                      <td>Same day</td>
+                    </tr>
+                    <tr>
+                      <td>Liberty Dental</td>
+                      <td class="code-cell">Phone only</td>
+                      <td class="warn-text">Call sheet prepped for staff</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2>Tonight's scheduled checks</h2>
+              <p class="card-sub">
+                What ClaimPilot will do while the office is closed
+              </p>
+              <ul class="freq-list">
+                <li>
+                  <span class="fname">9:00 PM · Delta Dental</span>
+                  <span class="fval">3 claims · EDI 276</span>
+                </li>
+                <li>
+                  <span class="fname">9:05 PM · MetLife</span>
+                  <span class="fval">1 claim · EDI 276</span>
+                </li>
+                <li>
+                  <span class="fname">9:10 PM · Humana</span>
+                  <span class="fval">2 claims · EDI 276</span>
+                </li>
+                <li>
+                  <span class="fname">11:30 PM · Cigna portal</span>
+                  <span class="fval">1 pended claim · daily</span>
+                </li>
+                <li>
+                  <span class="fname">11:45 PM · Guardian portal</span>
+                  <span class="fval">2 claims · incl. filing-risk recheck</span>
+                </li>
+                <li>
+                  <span class="fname">6:00 AM · Dentrix sync</span>
+                  <span class="fval">new claims picked up, clocks started</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- INSIGHTS -->
+        <section class="panel" id="panel-insights">
+          <div class="panel-head">
+            <div>
+              <h1>Insurance AR insights</h1>
+              <p>
+                The report the office manager shows the practice owner — what
+                got unstuck, what it was worth, and where the payers stand
+              </p>
+            </div>
+          </div>
+
+          <div class="ins-hero">
+            <span class="ins-hero-label"
+              >Recovered &amp; unblocked · last 30 days</span
+            >
+            <div class="ins-hero-num">$23,410</div>
+            <div class="ins-hero-chips">
+              <span>218 status checks run automatically</span>
+              <span>36 phone calls avoided ≈ 15 staff hours</span>
+              <span>2 filing deadlines saved · $1,700</span>
+              <span>5 denials routed to AppealPilot</span>
+            </div>
+          </div>
+
+          <div class="cards-2" style="margin-bottom: 1.25rem">
+            <div class="card">
+              <h2>Days in insurance AR</h2>
+              <p class="card-sub">
+                Average age of a claim from submission to payment — trending
+                down since ClaimPilot started watching
+              </p>
+              <div class="bar-chart">
+                <div class="bar-col">
+                  <span class="bval">38</span>
+                  <div class="bar" style="height: 100%"></div>
+                  <span class="blab">April<br />(before)</span>
+                </div>
+                <div class="bar-col">
+                  <span class="bval">31</span>
+                  <div class="bar" style="height: 78%"></div>
+                  <span class="blab">May</span>
+                </div>
+                <div class="bar-col">
+                  <span class="bval">26</span>
+                  <div class="bar" style="height: 62%"></div>
+                  <span class="blab">June</span>
+                </div>
+                <div class="bar-col hot">
+                  <span class="bval">22</span>
+                  <div class="bar" style="height: 50%"></div>
+                  <span class="blab">July<br />(so far)</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2>Last month's claims — where they went</h2>
+              <p class="card-sub">
+                Most claims pay without anyone touching them; the point is that
+                the rest don't disappear
+              </p>
+              <div class="fun-row green">
+                <span class="fl">Claims submitted</span>
+                <div class="fbar"><div style="width: 100%"></div></div>
+                <span class="fv">63</span>
+              </div>
+              <div class="fun-row green">
+                <span class="fl">Paid without a touch</span>
+                <div class="fbar"><div style="width: 86%"></div></div>
+                <span class="fv">54 · 86%</span>
+              </div>
+              <div class="fun-row">
+                <span class="fl">Fixed by ClaimPilot alone</span>
+                <div class="fbar"><div style="width: 10%"></div></div>
+                <span class="fv">6 · 10%</span>
+              </div>
+              <div class="fun-row">
+                <span class="fl">Needed a human decision</span>
+                <div class="fbar"><div style="width: 5%"></div></div>
+                <span class="fv">3 · 5%</span>
+              </div>
+              <p class="conn-sub" style="margin-top: 0.75rem">
+                Zero claims written off to missed filing deadlines since
+                ClaimPilot connected. April (before): two write-offs totaling
+                $1,395.
+              </p>
+            </div>
+          </div>
+
+          <div class="cards-2">
+            <div class="card">
+              <h2>Payer scorecard</h2>
+              <p class="card-sub">
+                Who pays fast, who pends everything — evidence for your next
+                fee negotiation
+              </p>
+              <div class="table-scroll">
+                <table class="mini-table">
+                  <thead>
+                    <tr>
+                      <th>Payer</th>
+                      <th class="num">Avg days to pay</th>
+                      <th class="num">Pend rate</th>
+                      <th>Pattern ClaimPilot sees</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Delta Dental</td>
+                      <td class="num ok-text">14</td>
+                      <td class="num">4%</td>
+                      <td>"Loses" ~1 in 40 claims — auto-resubmitted</td>
+                    </tr>
+                    <tr>
+                      <td>UnitedHealthcare</td>
+                      <td class="num ok-text">19</td>
+                      <td class="num">6%</td>
+                      <td>Clean and fast on preventive</td>
+                    </tr>
+                    <tr>
+                      <td>MetLife</td>
+                      <td class="num">21</td>
+                      <td class="num">9%</td>
+                      <td>Clinical review on every crown</td>
+                    </tr>
+                    <tr>
+                      <td>Cigna</td>
+                      <td class="num">24</td>
+                      <td class="num warn-text">12%</td>
+                      <td>Requests x-rays on posterior composites</td>
+                    </tr>
+                    <tr>
+                      <td>Guardian</td>
+                      <td class="num">28</td>
+                      <td class="num">8%</td>
+                      <td class="bad-text">90-day filing limit — watch it</td>
+                    </tr>
+                    <tr>
+                      <td>Humana</td>
+                      <td class="num warn-text">32</td>
+                      <td class="num warn-text">11%</td>
+                      <td>Slowest payer · bundling denials on perio</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2>The value math</h2>
+              <p class="card-sub">Last 30 days, this practice</p>
+              <ul class="freq-list">
+                <li>
+                  <span class="fname">Stuck-claim dollars unblocked</span>
+                  <span class="fval ok-text">$21,710</span>
+                </li>
+                <li>
+                  <span class="fname">Filing-deadline write-offs prevented</span>
+                  <span class="fval ok-text">$1,700</span>
+                </li>
+                <li>
+                  <span class="fname">Payer phone calls avoided</span>
+                  <span class="fval">36 calls ≈ 15 hrs</span>
+                </li>
+                <li>
+                  <span class="fname">Staff time at $28/hr</span>
+                  <span class="fval">≈ $420/mo back</span>
+                </li>
+                <li>
+                  <span class="fname">Days-in-AR improvement</span>
+                  <span class="fval">38 → 22 days</span>
+                </li>
+                <li>
+                  <span class="fname">Claims written off unworked</span>
+                  <span class="fval ok-text">0</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <p class="demo-note">
+          Interactive demo with fictional sample data · no PHI · payer
+          responses are simulated
+        </p>
+      </main>
+    </div>
+
+    <!-- Claim detail modal -->
+    <div
+      class="modal-overlay"
+      id="claim-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Claim detail"
+    >
+      <div class="modal">
+        <button class="modal-close" id="claim-close" aria-label="Close">
+          ✕
+        </button>
+        <div id="claim-content"></div>
+      </div>
+    </div>
+
+    <!-- Tour -->
+    <div class="tour" id="tour" role="dialog" aria-label="Guided tour">
+      <h4 id="tour-title"></h4>
+      <p id="tour-body"></p>
+      <div class="tour-foot">
+        <span class="tour-step" id="tour-count"></span>
+        <div style="display: flex; gap: 0.4rem">
+          <button class="btn btn-outline btn-sm" id="tour-back">Back</button>
+          <button class="btn btn-primary btn-sm" id="tour-next">Next</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      /* ---------- helpers ---------- */
+      const $ = (id) => document.getElementById(id);
+      const fmt = (n) =>
+        "$" +
+        n.toLocaleString("en-US", {
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 0,
+        });
+
+      /* ---------- data ---------- */
+      // Demo "today" is Monday, Jul 13.
+      const claims = [
+        {
+          id: "c11",
+          no: "C-1798",
+          patient: "Peter Okonkwo",
+          payer: "Guardian PPO",
+          method: "Portal check",
+          work: "SRP, 2 quads (D4341 ×2)",
+          procs: [
+            { code: "D4341", desc: "Perio scaling & root planing — UR quad", fee: 260 },
+            { code: "D4341", desc: "Perio scaling & root planing — LR quad", fee: 260 },
+          ],
+          billed: 520,
+          dos: "Apr 10",
+          submitted: "Apr 21",
+          age: 83,
+          filing: 90,
+          status: "filing",
+          statusNote: "83 of Guardian's 90-day filing limit used",
+          lastChecked: "Jul 8 · portal",
+          estPay: "—",
+          timeline: [
+            { d: "Apr 10", t: "Date of service — SRP UR + LR quads, Dr. Patel", k: "" },
+            { d: "Apr 21", t: "Claim submitted via clearinghouse", s: "837 accepted · receipt #18223 · perio charting attached", k: "" },
+            { d: "May 6", t: "Status check — claim not yet in Guardian's adjudication system", k: "warn" },
+            { d: "Jun 20", t: "Status check — still no adjudication record", s: "Follow-up cadence tightened to every 2 days", k: "warn" },
+            { d: "Jul 8", t: "Timely-filing alarm — 83 of 90 days used", s: "Escalation prepped: call sheet + expedited resubmission package", k: "bad" },
+          ],
+          stuck: {
+            discovered: true,
+            kind: "filing",
+            issue: "7 days left on Guardian's 90-day timely-filing limit",
+            issueTone: "red",
+            note:
+              "Guardian's portal shows no adjudication record despite an accepted 837. If the deadline passes, this claim becomes a 100% write-off with no appeal. ClaimPilot has prepped a provider-line call sheet (member ID, claim #, original receipt) and an expedited resubmission package with proof of timely submission.",
+            btn: "Escalate now",
+            doing: "Escalating…",
+            resolvedTitle: "Escalated — deadline documented ✓",
+            resolvedNote:
+              "Guardian provider line called with the prepped call sheet. Rep confirmed the claim is now on file and in process — reference GRD-55201. Timely submission documented in writing; the filing deadline can no longer be used to deny this claim.",
+            newStatus: "escalated",
+            newStatusNote: "In process at Guardian · ref GRD-55201 · deadline documented",
+            activity: "C-1798 escalated — Guardian ref GRD-55201, filing deadline documented",
+          },
+        },
+        {
+          id: "c10",
+          no: "C-1811",
+          patient: "Gloria Sandoval",
+          payer: "Delta Dental PPO",
+          method: "EDI 276/277",
+          work: "Crown #14 (D2740)",
+          procs: [
+            { code: "D2740", desc: "Crown, porcelain/ceramic — tooth #14", fee: 1180 },
+          ],
+          billed: 1180,
+          dos: "Apr 22",
+          submitted: "Apr 25",
+          age: 79,
+          filing: 365,
+          status: "lost",
+          statusNote: "Delta reports no claim on file — 837 was accepted",
+          lastChecked: "Jul 8 · EDI 277",
+          estPay: "—",
+          timeline: [
+            { d: "Apr 22", t: "Date of service — crown seat, tooth #14", k: "" },
+            { d: "Apr 25", t: "Claim submitted via clearinghouse", s: "837 accepted · receipt #18119 · prep + seat dates included", k: "" },
+            { d: "May 12", t: "Status check — acknowledged, in process", k: "" },
+            { d: "Jun 24", t: "Status check — Delta now reports no claim on file", s: "Classic silent loss: acknowledged, then vanished from their system", k: "bad" },
+            { d: "Jul 8", t: "Re-checked to rule out a system lag — still not on file", s: "Resubmission package assembled with original acceptance proof", k: "bad" },
+          ],
+          stuck: {
+            discovered: true,
+            kind: "lost",
+            issue: "Payer says claim was never received — it was, 79 days ago",
+            issueTone: "red",
+            note:
+              "Delta acknowledged this claim in May, then it vanished from their system. Without proof of the original submission, the filing clock would restart from today. ClaimPilot kept the 837 acceptance receipt (#18119) and clearinghouse acknowledgment, so the original filing date is protected.",
+            btn: "Resubmit with proof",
+            doing: "Resubmitting…",
+            resolvedTitle: "Resubmitted with proof ✓",
+            resolvedNote:
+              "Corrected claim resent to Delta with the original 837 acceptance receipt (#18119) and clearinghouse acknowledgment attached. Original filing date protected — Delta cannot restart the clock. Follow-up cadence set to every 2 days until acknowledged.",
+            newStatus: "resubmitted",
+            newStatusNote: "Resubmitted with original acceptance proof · filing date protected",
+            activity: "C-1811 resubmitted to Delta with proof of original filing",
+          },
+        },
+        {
+          id: "c8",
+          no: "C-1987",
+          patient: "Miguel Herrera",
+          payer: "Cigna PPO",
+          method: "Portal check",
+          work: "Fillings #30, #31 (D2391/D2392)",
+          procs: [
+            { code: "D2391", desc: "Composite, 1 surface, posterior — #30", fee: 195 },
+            { code: "D2392", desc: "Composite, 2 surfaces, posterior — #31", fee: 215 },
+          ],
+          billed: 410,
+          dos: "May 26",
+          submitted: "May 27",
+          age: 47,
+          filing: 180,
+          status: "pended",
+          statusNote: "Cigna requests pre-op x-rays to support the fillings",
+          lastChecked: "Jul 12 · portal",
+          estPay: "—",
+          timeline: [
+            { d: "May 26", t: "Date of service — posterior composites #30, #31", k: "" },
+            { d: "May 27", t: "Claim submitted via clearinghouse", s: "837 accepted · receipt #19412", k: "" },
+            { d: "Jun 10", t: "Status check — in process", k: "" },
+            { d: "Jul 2", t: "Pended — Cigna requests pre-operative radiographs", s: "Their usual pattern on posterior composites (see payer scorecard)", k: "warn" },
+            { d: "Jul 2", t: "Fix prepared — 2 bitewings from the 5/26 visit located in the chart", s: "Pulled via the ChartPilot imaging link, ready to attach", k: "" },
+          ],
+          stuck: {
+            discovered: true,
+            kind: "pend",
+            issue: "Pended — payer wants pre-op x-rays before adjudicating",
+            issueTone: "amber",
+            note:
+              "Cigna pends most posterior composites for radiographs. The two bitewings from the 5/26 visit are already in the chart — ClaimPilot located them through the ChartPilot imaging link and staged a corrected claim with attachments. One click sends it.",
+            btn: "Attach x-rays & resend",
+            doing: "Attaching & resending…",
+            resolvedTitle: "X-rays attached, claim resent ✓",
+            resolvedNote:
+              "Two bitewings from the 5/26 visit attached (NEA #H8812041) and the corrected claim resent to Cigna. Original filing date preserved. Pend cleared from Cigna's portal — back to daily checks until it adjudicates.",
+            newStatus: "resubmitted",
+            newStatusNote: "Resent with x-rays attached · NEA #H8812041",
+            activity: "C-1987 resent to Cigna with bitewings attached (NEA #H8812041)",
+          },
+        },
+        {
+          id: "c7",
+          no: "C-2075",
+          patient: "Linda Tran",
+          payer: "Guardian PPO",
+          method: "Portal check",
+          work: "Perio maintenance (D4910)",
+          procs: [
+            { code: "D4910", desc: "Periodontal maintenance", fee: 253 },
+          ],
+          billed: 253,
+          dos: "Jun 9",
+          submitted: "Jun 10",
+          age: 33,
+          filing: 90,
+          status: "pended",
+          statusNote: "Pended for COB — Guardian needs an other-coverage form",
+          lastChecked: "Jul 12 · portal",
+          estPay: "—",
+          timeline: [
+            { d: "Jun 9", t: "Date of service — perio maintenance", k: "" },
+            { d: "Jun 10", t: "Claim submitted via clearinghouse", s: "837 accepted · receipt #20031", k: "" },
+            { d: "Jun 28", t: "Pended — coordination-of-benefits questionnaire required", s: "Guardian wants the subscriber to confirm whether other coverage exists", k: "warn" },
+            { d: "Jul 12", t: "Fix prepared — COB form pre-filled, text to patient drafted", s: "Waiting for your go-ahead (patient contact requires approval)", k: "" },
+          ],
+          stuck: {
+            discovered: true,
+            kind: "cob",
+            issue: "Pended — patient must confirm no other coverage (COB)",
+            issueTone: "amber",
+            note:
+              "Guardian won't adjudicate until Linda answers a coordination-of-benefits questionnaire. ClaimPilot pre-filled the form and drafted a text with a secure link. Per your trust controls, patient contact waits for approval — this button is the approval.",
+            btn: "Text COB form to patient",
+            doing: "Sending…",
+            sentTitle: "Form texted — awaiting reply",
+            sentNote:
+              "Text sent to (555) 831-0042 with a secure link to the pre-filled COB form. ClaimPilot will file it with Guardian the moment she submits, and nudge once in 48h if she doesn't.",
+            resolvedTitle: "Patient replied — claim released ✓",
+            resolvedNote:
+              "Linda completed the form (4 minutes later): no other coverage. ClaimPilot filed it through Guardian's portal and the pend was released — the claim is back in adjudication.",
+            newStatus: "released",
+            newStatusNote: "COB form filed · pend released · back in adjudication",
+            activity: "C-2075 released — Linda Tran confirmed no other coverage, COB filed",
+            delayed: true,
+          },
+        },
+        {
+          id: "c9",
+          no: "C-1873",
+          patient: "Devon Marsh",
+          payer: "Humana Dental",
+          method: "EDI + portal",
+          work: "SRP, UR quad (D4341)",
+          procs: [
+            { code: "D4341", desc: "Perio scaling & root planing — UR quad", fee: 251 },
+          ],
+          billed: 251,
+          dos: "May 4",
+          submitted: "May 6",
+          age: 68,
+          filing: 180,
+          status: "inprocess",
+          statusNote: "In adjudication — Humana runs slow (avg 32 days)",
+          lastChecked: "Jul 11 · EDI 277",
+          estPay: "est. Jul 22",
+          timeline: [
+            { d: "May 4", t: "Date of service — SRP UR quad", k: "" },
+            { d: "May 6", t: "Claim submitted via clearinghouse", s: "837 accepted · receipt #19218 · perio charting attached", k: "" },
+            { d: "Jun 2", t: "Status check — in process", k: "" },
+            { d: "Jul 11", t: "Status check — still in process, past Humana's average", s: "Cadence tightened to every 2 days", k: "warn" },
+          ],
+          sweep: {
+            status: "denied",
+            statusNote: "Denied CO-97 — \"bundled with prophylaxis on file\"",
+            estPay: "—",
+            tlAdd: { d: "Jul 13", t: "Status check — DENIED, code CO-97", s: "Humana bundled the SRP with a prophy from the same period. Perio charting says otherwise — routed to appeal.", k: "bad" },
+            activity: "Denial caught on C-1873 (Humana, CO-97 bundling) — appeal package prepped",
+            makesStuck: true,
+          },
+          stuck: {
+            discovered: false,
+            kind: "denial",
+            issue: "Denied CO-97 — Humana bundled the SRP into a prophy",
+            issueTone: "red",
+            note:
+              "Humana denied the SRP as \"included in another service.\" The chart disagrees: 5–6 mm pockets with bleeding on probing, documented the same day. ClaimPilot bundled the perio charting, the SOAP note, and the denial codes into an appeal-ready package.",
+            btn: "Send to AppealPilot",
+            doing: "Handing off…",
+            resolvedTitle: "Appeal drafted in AppealPilot ✓",
+            resolvedNote:
+              "Handed off to AppealPilot as appeal AP-2214 with the perio charting (5–6 mm pockets, BOP), the SOAP note, and Humana's denial codes attached. Track the appeal there — ClaimPilot keeps watching the claim in case Humana reprocesses first.",
+            newStatus: "appeal",
+            newStatusNote: "With AppealPilot · AP-2214 · evidence attached",
+            activity: "C-1873 handed to AppealPilot as AP-2214 (CO-97 bundling denial)",
+            chip: "AppealPilot · AP-2214",
+          },
+        },
+        {
+          id: "c6",
+          no: "C-1902",
+          patient: "Janet Liu",
+          payer: "Principal",
+          method: "Portal check",
+          work: "Fillings + PA x-ray",
+          procs: [
+            { code: "D2392", desc: "Composite, 2 surfaces, posterior — #19", fee: 215 },
+            { code: "D0220", desc: "Periapical x-ray, first film", fee: 45 },
+            { code: "D0230", desc: "Periapical x-ray, additional", fee: 50 },
+          ],
+          billed: 310,
+          dos: "May 14",
+          submitted: "May 16",
+          age: 58,
+          filing: 365,
+          status: "inprocess",
+          statusNote: "In adjudication",
+          lastChecked: "Jul 9 · portal",
+          estPay: "est. Jul 20",
+          timeline: [
+            { d: "May 14", t: "Date of service — composite #19 + PAs", k: "" },
+            { d: "May 16", t: "Claim submitted via clearinghouse", s: "837 accepted · receipt #19307", k: "" },
+            { d: "Jun 12", t: "Status check — in process", k: "" },
+            { d: "Jul 9", t: "Status check — in process, no issues flagged", k: "" },
+          ],
+          sweep: {
+            status: "paid",
+            statusNote: "Processed — $218 payment scheduled Jul 18",
+            estPay: "Jul 18 · $218",
+            pay: 218,
+            tlAdd: { d: "Jul 13", t: "Status check — processing complete, payment scheduled Jul 18", s: "$218 on the next check run · ERA will land in AutoPost", k: "good" },
+            activity: "Payment confirmed on C-1902 (Principal): $218 scheduled Jul 18",
+          },
+        },
+        {
+          id: "c12",
+          no: "C-1965",
+          patient: "Aisha Rahman",
+          payer: "Humana Dental",
+          method: "EDI + portal",
+          work: "Recall — exam, prophy, BWX",
+          procs: [
+            { code: "D0120", desc: "Periodic oral evaluation", fee: 62 },
+            { code: "D1110", desc: "Prophylaxis, adult", fee: 105 },
+            { code: "D0274", desc: "Bitewings, four films", fee: 92 },
+          ],
+          billed: 259,
+          dos: "May 21",
+          submitted: "May 22",
+          age: 52,
+          filing: 180,
+          status: "inprocess",
+          statusNote: "In adjudication — Humana runs slow (avg 32 days)",
+          lastChecked: "Jul 11 · EDI 277",
+          estPay: "est. Jul 20",
+          timeline: [
+            { d: "May 21", t: "Date of service — recall visit", k: "" },
+            { d: "May 22", t: "Claim submitted via clearinghouse", s: "837 accepted · receipt #19366", k: "" },
+            { d: "Jun 18", t: "Status check — in process", k: "" },
+            { d: "Jul 11", t: "Status check — in process, past Humana's average", k: "warn" },
+          ],
+          sweep: {
+            status: "inprocess",
+            statusNote: "Confirmed in process — review nearly complete",
+            estPay: "est. Jul 20",
+            tlAdd: { d: "Jul 13", t: "Status check — in process, review nearly complete", k: "" },
+          },
+          autoEvent: {
+            status: "paid",
+            statusNote: "Processed — $167 payment scheduled Jul 20",
+            estPay: "Jul 20 · $167",
+            pay: 167,
+            tlAdd: { d: "Jul 13", t: "Scheduled check (Humana EDI) — review complete, $167 payment scheduled Jul 20", s: "Caught by the automatic cadence, no human involved", k: "good" },
+            activity: "Scheduled check: C-1965 (Humana) review complete — $167 payment Jul 20",
+          },
+        },
+        {
+          id: "c5",
+          no: "C-2042",
+          patient: "Sofia Rossi",
+          payer: "UnitedHealthcare",
+          method: "EDI 276/277",
+          work: "Sealants ×4 (D1351)",
+          procs: [
+            { code: "D1351", desc: "Sealant, per tooth — #3, #14, #19, #30", fee: 224 },
+          ],
+          billed: 224,
+          dos: "Jun 1",
+          submitted: "Jun 2",
+          age: 41,
+          filing: 180,
+          status: "inprocess",
+          statusNote: "In adjudication",
+          lastChecked: "Jul 10 · EDI 277",
+          estPay: "est. Jul 17",
+          timeline: [
+            { d: "Jun 1", t: "Date of service — sealants on four molars", k: "" },
+            { d: "Jun 2", t: "Claim submitted via clearinghouse", s: "837 accepted · receipt #19998", k: "" },
+            { d: "Jul 10", t: "Status check — in process", k: "" },
+          ],
+          sweep: {
+            status: "paid",
+            statusNote: "Processed — $146 payment scheduled Jul 15",
+            estPay: "Jul 15 · $146",
+            pay: 146,
+            tlAdd: { d: "Jul 13", t: "Status check — processed, $146 payment scheduled Jul 15", s: "ERA will land in AutoPost for one-click posting", k: "good" },
+            activity: "Payment confirmed on C-2042 (UHC): $146 scheduled Jul 15",
+          },
+        },
+        {
+          id: "c4",
+          no: "C-2119",
+          patient: "Robert Yee",
+          payer: "Delta Dental PPO",
+          method: "EDI 276/277",
+          work: "3-unit bridge #18–#20",
+          procs: [
+            { code: "D6740", desc: "Retainer crown, ceramic — #18", fee: 1210 },
+            { code: "D6245", desc: "Pontic, porcelain/ceramic — #19", fee: 1120 },
+            { code: "D6740", desc: "Retainer crown, ceramic — #20", fee: 1120 },
+          ],
+          billed: 3450,
+          dos: "Jun 18",
+          submitted: "Jun 22",
+          age: 21,
+          filing: 365,
+          status: "inprocess",
+          statusNote: "In adjudication · largest claim outstanding — checked every 3 days",
+          lastChecked: "Jul 11 · EDI 277",
+          estPay: "est. Aug 4",
+          timeline: [
+            { d: "Jun 18", t: "Date of service — bridge seat #18–#20", k: "" },
+            { d: "Jun 22", t: "Claim submitted via clearinghouse", s: "837 accepted · receipt #20241 · narrative + missing-tooth history attached", k: "" },
+            { d: "Jul 2", t: "Status check — in process, clinical review", s: "Normal for a bridge at this billed amount", k: "" },
+            { d: "Jul 11", t: "Status check — narrative received, review continuing", k: "" },
+          ],
+          sweep: {
+            status: "inprocess",
+            statusNote: "Clinical review continuing — est. payment Aug 4",
+            estPay: "est. Aug 4",
+            tlAdd: { d: "Jul 13", t: "Status check — clinical review continuing, est. payment Aug 4", k: "" },
+          },
+        },
+        {
+          id: "c3",
+          no: "C-2201",
+          patient: "James Chen",
+          payer: "MetLife PDP Plus",
+          method: "EDI 276/277",
+          work: "Crown #19 (D2740)",
+          procs: [
+            { code: "D2740", desc: "Crown, porcelain/ceramic — tooth #19", fee: 1180 },
+          ],
+          billed: 1180,
+          dos: "Jun 30",
+          submitted: "Jul 1",
+          age: 12,
+          filing: 365,
+          status: "inprocess",
+          statusNote: "Clinical review — MetLife reviews every crown",
+          lastChecked: "Jul 10 · EDI 277",
+          estPay: "est. Aug 1",
+          timeline: [
+            { d: "Jun 30", t: "Date of service — crown seat #19", s: "Plan pays on seat date (verified by VerifyPilot pre-visit)", k: "" },
+            { d: "Jul 1", t: "Claim submitted via clearinghouse", s: "837 accepted · receipt #20955 · pre-op x-ray + narrative attached", k: "" },
+            { d: "Jul 10", t: "Status check — in clinical review", s: "MetLife's standard pattern on crowns; attachments already on file", k: "" },
+          ],
+          sweep: {
+            status: "inprocess",
+            statusNote: "Clinical review complete — adjudicating, est. Aug 1",
+            estPay: "est. Aug 1",
+            tlAdd: { d: "Jul 13", t: "Status check — clinical review complete, adjudicating", k: "" },
+          },
+        },
+        {
+          id: "c2",
+          no: "C-2188",
+          patient: "Maria Alvarez",
+          payer: "Delta Dental PPO",
+          method: "EDI 276/277",
+          work: "Recall — exam, prophy, BWX",
+          procs: [
+            { code: "D0120", desc: "Periodic oral evaluation", fee: 62 },
+            { code: "D1110", desc: "Prophylaxis, adult", fee: 105 },
+            { code: "D0274", desc: "Bitewings, four films", fee: 65 },
+          ],
+          billed: 232,
+          dos: "Jul 3",
+          submitted: "Jul 5",
+          age: 8,
+          filing: 365,
+          status: "accepted",
+          statusNote: "Acknowledged by Delta — first cadence check tonight",
+          lastChecked: "Jul 6 · 277CA",
+          estPay: "est. Jul 21",
+          timeline: [
+            { d: "Jul 3", t: "Date of service — recall visit", k: "" },
+            { d: "Jul 5", t: "Claim submitted via clearinghouse", s: "837 accepted · receipt #21107", k: "" },
+            { d: "Jul 6", t: "Payer acknowledgment (277CA) — accepted for adjudication", k: "" },
+          ],
+          sweep: {
+            status: "inprocess",
+            statusNote: "In process — clean, est. payment Jul 21",
+            estPay: "est. Jul 21",
+            tlAdd: { d: "Jul 13", t: "Status check — in process, no issues", k: "" },
+          },
+        },
+        {
+          id: "c1",
+          no: "C-2210",
+          patient: "Marcus Webb",
+          payer: "Ameritas",
+          method: "EDI 276/277",
+          work: "New patient — exam, FMX, prophy",
+          procs: [
+            { code: "D0150", desc: "Comprehensive oral evaluation", fee: 88 },
+            { code: "D0210", desc: "Full-mouth x-ray series", fee: 145 },
+            { code: "D1110", desc: "Prophylaxis, adult", fee: 105 },
+          ],
+          billed: 338,
+          dos: "Jul 7",
+          submitted: "Jul 8",
+          age: 5,
+          filing: 180,
+          status: "accepted",
+          statusNote: "Acknowledged by Ameritas — first cadence check tonight",
+          lastChecked: "Jul 9 · 277CA",
+          estPay: "est. Jul 24",
+          timeline: [
+            { d: "Jul 7", t: "Date of service — new patient visit", s: "Intake card captured & verified by VerifyPilot before the visit", k: "" },
+            { d: "Jul 8", t: "Claim submitted via clearinghouse", s: "837 accepted · receipt #21188", k: "" },
+            { d: "Jul 9", t: "Payer acknowledgment (277CA) — accepted for adjudication", k: "" },
+          ],
+          sweep: {
+            status: "inprocess",
+            statusNote: "In process — clean, est. payment Jul 24",
+            estPay: "est. Jul 24",
+            tlAdd: { d: "Jul 13", t: "Status check — in process, no issues", k: "" },
+          },
+        },
+      ];
+
+      const state = {
+        confirmed: 0,
+        sweeping: false,
+        openClaimId: null,
+        autoFired: false,
+      };
+
+      const trustRules = [
+        { label: "Auto-resubmit lost claims with proof of filing", on: true },
+        { label: "Auto-attach x-rays & narratives when a payer asks", on: true },
+        { label: "Auto-escalate at 90% of a filing window", on: true },
+        { label: "Auto-route denials to AppealPilot with evidence", on: true },
+        { label: "Contact patients (COB forms) without approval", on: false },
+      ];
+
+      /* ---------- status badge ---------- */
+      function badgeFor(c) {
+        switch (c.status) {
+          case "accepted":
+            return '<span class="badge track">Accepted by payer</span>';
+          case "inprocess":
+            return '<span class="badge waiting">In process</span>';
+          case "checking":
+            return '<span class="badge checking">Checking payer…</span>';
+          case "pended":
+            return '<span class="badge pended">Pended — action needed</span>';
+          case "filing":
+            return '<span class="badge danger">Filing risk ' + c.age + "/" + c.filing + "d</span>";
+          case "lost":
+            return '<span class="badge danger">Not on file</span>';
+          case "denied":
+            return '<span class="badge danger">Denied CO-97</span>';
+          case "paid":
+            return '<span class="badge paid">Payment scheduled</span>';
+          case "resubmitted":
+            return '<span class="badge track">Resubmitted</span>';
+          case "escalated":
+            return '<span class="badge track">Escalated · documented</span>';
+          case "released":
+            return '<span class="badge track">Released · processing</span>';
+          case "appeal":
+            return '<span class="badge track">With AppealPilot</span>';
+          case "sent":
+            return '<span class="badge pended">Awaiting patient reply</span>';
+          default:
+            return '<span class="badge waiting">' + c.status + "</span>";
+        }
+      }
+
+      const needsAction = (c) =>
+        c.stuck && c.stuck.discovered && !c.stuck.resolved && !c.stuck.sent;
+
+      const stuckOpen = (c) => c.stuck && c.stuck.discovered && !c.stuck.resolved;
+
+      /* ---------- activity ---------- */
+      function logActivity(text, time) {
+        const li = document.createElement("li");
+        li.innerHTML =
+          "<strong>" +
+          text +
+          '</strong><span class="t">' +
+          (time ||
+            new Date().toLocaleTimeString("en-US", {
+              hour: "numeric",
+              minute: "2-digit",
+            })) +
+          "</span>";
+        $("activity-log").prepend(li);
+      }
+
+      /* ---------- rendering ---------- */
+      function priorityOrder(c) {
+        if (c.status === "filing") return 0;
+        if (c.status === "lost" || c.status === "denied") return 1;
+        if (c.status === "pended" || c.status === "sent") return 2;
+        if (c.status === "paid") return 9;
+        return 4;
+      }
+
+      function renderQueue() {
+        const sorted = [...claims].sort((a, b) => {
+          const p = priorityOrder(a) - priorityOrder(b);
+          return p !== 0 ? p : b.age - a.age;
+        });
+
+        $("queue-body").innerHTML = sorted
+          .map((c) => {
+            const filingWarn =
+              c.filing - c.age <= 14
+                ? '<span class="age-warn">' + (c.filing - c.age) + " days to filing limit</span>"
+                : "";
+            return (
+              '<tr class="clickable" data-claim="' + c.id + '">' +
+              '<td><span class="pt-name">' + c.patient + '</span><span class="pt-sub">' + c.no + " · DOS " + c.dos + '</span><span class="pt-sub" style="white-space:normal">' + c.work + "</span></td>" +
+              '<td><span class="pt-name" style="font-weight:500">' + c.payer + '</span><span class="method-chip">' + c.method + "</span></td>" +
+              '<td class="num"><strong>' + fmt(c.billed) + "</strong></td>" +
+              '<td><span class="age-num">' + c.age + "d</span>" + filingWarn + "</td>" +
+              "<td>" + badgeFor(c) + '<span class="status-note">' + c.statusNote + '</span><span class="pt-sub" style="white-space:normal;margin-top:0.25rem">Checked ' + c.lastChecked + "</span></td>" +
+              '<td class="num"><span class="row-actions"><button class="btn btn-outline btn-sm" data-open="' + c.id + '">Claim file</button>' +
+              (stuckOpen(c) && !c.stuck.sent
+                ? '<button class="btn btn-primary btn-sm" data-work="' + c.id + '">Work it</button>'
+                : "") +
+              "</span></td></tr>"
+            );
+          })
+          .join("");
+
+        // strip
+        const outstanding = claims.filter((c) => c.status !== "paid");
+        const ar = outstanding.reduce((s, c) => s + c.billed, 0);
+        const action = claims.filter(needsAction).length;
+        const oldest = Math.max(...outstanding.map((c) => c.age), 0);
+        $("queue-strip").innerHTML =
+          "<div><strong>" + fmt(ar) + "</strong><span>insurance AR outstanding</span></div>" +
+          "<div><strong>" + outstanding.length + "</strong><span>claims being watched</span></div>" +
+          '<div><strong class="warn">' + action + "</strong><span>need action today</span></div>" +
+          '<div><strong class="bad">' + oldest + " days</strong><span>oldest outstanding claim</span></div>" +
+          '<div><strong class="good">' + fmt(state.confirmed) + "</strong><span>payments confirmed this session</span></div>";
+
+        // aging bar
+        const b1 = outstanding.filter((c) => c.age <= 30).reduce((s, c) => s + c.billed, 0);
+        const b2 = outstanding.filter((c) => c.age > 30 && c.age <= 60).reduce((s, c) => s + c.billed, 0);
+        const b3 = outstanding.filter((c) => c.age > 60).reduce((s, c) => s + c.billed, 0);
+        const tot = b1 + b2 + b3 || 1;
+        $("age-bar").innerHTML =
+          '<div class="b1" style="width:' + (b1 / tot) * 100 + '%"></div>' +
+          '<div class="b2" style="width:' + (b2 / tot) * 100 + '%"></div>' +
+          '<div class="b3" style="width:' + (b3 / tot) * 100 + '%"></div>';
+        $("age-legend").innerHTML =
+          '<span><i style="background:#4a7fb5"></i>0–30 days · <strong>' + fmt(b1) + "</strong></span>" +
+          '<span><i style="background:#d97706"></i>31–60 days · <strong>' + fmt(b2) + "</strong></span>" +
+          '<span><i style="background:#dc2626"></i>61–90 days · <strong>' + fmt(b3) + "</strong></span>";
+      }
+
+      function renderSidebar() {
+        const outstanding = claims.filter((c) => c.status !== "paid");
+        $("stat-ar").textContent = fmt(outstanding.reduce((s, c) => s + c.billed, 0));
+        $("stat-claims").textContent = outstanding.length;
+        $("stat-action").textContent = claims.filter(needsAction).length;
+        $("stat-confirmed").textContent = fmt(state.confirmed);
+        const n = claims.filter(stuckOpen).length;
+        $("stuck-count").textContent = n;
+        $("stuck-count").style.display = n ? "" : "none";
+      }
+
+      function renderStuck() {
+        const items = claims.filter((c) => c.stuck && c.stuck.discovered);
+        if (!items.length) {
+          $("stuck-list").innerHTML =
+            '<div class="empty-state"><strong>Nothing stuck 🎉</strong>Every outstanding claim is moving. ClaimPilot keeps checking on cadence.</div>';
+          return;
+        }
+        items.sort((a, b) => {
+          const r = (x) => (x.stuck.resolved ? 1 : 0);
+          return r(a) - r(b) || priorityOrder(a) - priorityOrder(b);
+        });
+        $("stuck-list").innerHTML = items
+          .map((c) => {
+            const s = c.stuck;
+            let side;
+            if (s.resolved) {
+              side =
+                '<span class="badge paid">' + s.resolvedTitle + "</span>" +
+                (s.chip ? '<span class="ap-chip">' + s.chip + "</span>" : "");
+            } else if (s.sent) {
+              side = '<span class="badge pended">Awaiting patient reply</span>';
+            } else if (s.working) {
+              side = '<span class="badge checking">' + s.doing + "</span>";
+            } else {
+              side =
+                '<button class="btn ' +
+                (s.kind === "denial" ? "btn-primary" : "btn-green") +
+                '" data-fix="' + c.id + '">' + s.btn + "</button>";
+            }
+            const note = s.resolved
+              ? s.resolvedNote
+              : s.sent
+              ? s.sentNote
+              : s.note;
+            return (
+              '<div class="stuck-item">' +
+              '<div class="stuck-main">' +
+              "<h2>" + c.patient + " · " + c.no + " · " + fmt(c.billed) + "</h2>" +
+              '<div class="meta">' + c.payer + " · " + c.work + " · submitted " + c.submitted + " (" + c.age + " days ago)</div>" +
+              '<div class="stuck-issue ' + (s.resolved ? "" : s.issueTone === "red" ? "red" : "amber") + '">' +
+              (s.resolved ? "Resolved — was: " : "") + s.issue + "</div>" +
+              '<p class="stuck-note">' + note + "</p>" +
+              "</div>" +
+              '<div class="stuck-side">' + side +
+              '<button class="btn btn-outline btn-sm" data-open="' + c.id + '">Claim file</button>' +
+              "</div></div>"
+            );
+          })
+          .join("");
+      }
+
+      function renderRules() {
+        $("rules-list").innerHTML = trustRules
+          .map(
+            (r, i) =>
+              "<li><span>" + r.label + "</span>" +
+              '<button class="toggle' + (r.on ? " on" : "") + '" data-rule="' + i +
+              '" role="switch" aria-checked="' + r.on + '" aria-label="' + r.label + '"></button></li>'
+          )
+          .join("");
+      }
+
+      function renderAll() {
+        renderQueue();
+        renderStuck();
+        renderSidebar();
+      }
+
+      /* ---------- claim modal ---------- */
+      function filingBarHtml(c) {
+        const pct = Math.min(100, Math.round((c.age / c.filing) * 100));
+        const cls = pct >= 80 ? "bad" : pct >= 55 ? "warn" : "ok";
+        return (
+          '<div class="filing-wrap"><div class="filing-bar"><div class="' +
+          cls + '" style="width:' + pct + '%"></div></div>' +
+          '<div class="filing-label">' + c.age + " of " + c.filing +
+          " days used · " + (c.filing - c.age) + " days left" +
+          (pct >= 80 ? ' · <strong class="bad-text">escalation window</strong>' : "") +
+          "</div></div>"
+        );
+      }
+
+      function renderClaimModal() {
+        const c = claims.find((x) => x.id === state.openClaimId);
+        if (!c) return;
+        const procRows = c.procs
+          .map(
+            (p) =>
+              '<tr><td class="code-cell">' + p.code + "</td><td>" + p.desc +
+              '</td><td class="num">' + fmt(p.fee) + "</td></tr>"
+          )
+          .join("");
+        const tl = c.timeline
+          .map(
+            (e) =>
+              '<li class="' + (e.k || "") + '"><span class="tl-date">' + e.d +
+              '</span><span class="tl-body">' + e.t +
+              (e.s ? "<small>" + e.s + "</small>" : "") + "</span></li>"
+          )
+          .join("");
+        const canCheck =
+          !state.sweeping &&
+          ["accepted", "inprocess", "pended", "filing", "lost", "resubmitted", "released", "sent"].includes(c.status);
+        $("claim-content").innerHTML =
+          "<h1>" + c.patient + " · " + c.no + "</h1>" +
+          '<p class="modal-sub">' + c.payer + " · " + c.work + " · " + badgeFor(c) + "</p>" +
+          '<div class="cards-2">' +
+          '<div class="card"><h2>Claim facts</h2><p class="card-sub">' + c.statusNote + "</p>" +
+          '<div class="info-grid">' +
+          '<div class="ig-item"><span>Date of service</span><strong>' + c.dos + "</strong></div>" +
+          '<div class="ig-item"><span>Submitted</span><strong>' + c.submitted + "</strong></div>" +
+          '<div class="ig-item"><span>Billed</span><strong>' + fmt(c.billed) + "</strong></div>" +
+          '<div class="ig-item"><span>Age</span><strong>' + c.age + " days</strong></div>" +
+          '<div class="ig-item"><span>Check method</span><strong>' + c.method + "</strong></div>" +
+          '<div class="ig-item"><span>Expected payment</span><strong class="' +
+          (c.status === "paid" ? "good" : "") + '">' + c.estPay + "</strong></div>" +
+          "</div>" +
+          '<div style="margin-top:1rem"><span style="font-size:0.625rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--muted);font-weight:700">Timely filing · ' +
+          c.payer.split(" ")[0] + " limit " + c.filing + " days</span>" + filingBarHtml(c) + "</div>" +
+          '<div style="margin-top:1.1rem"><table class="mini-table"><thead><tr><th>Code</th><th>Procedure</th><th class="num">Fee</th></tr></thead><tbody>' +
+          procRows +
+          '</tbody><tfoot><tr><td></td><td>Total billed</td><td class="num">' + fmt(c.billed) + "</td></tr></tfoot></table></div>" +
+          (canCheck
+            ? '<div style="margin-top:1.1rem"><button class="btn btn-primary" id="modal-check" data-check="' + c.id + '">Check status now</button></div>'
+            : "") +
+          "</div>" +
+          '<div class="card"><h2>Claim timeline</h2><p class="card-sub">Every touch, timestamped — the paper trail that wins disputes</p><ul class="tl">' +
+          tl + "</ul>" +
+          (stuckOpen(c) && !c.stuck.sent
+            ? '<button class="btn btn-green" data-fix="' + c.id + '" style="margin-top:0.5rem">' + c.stuck.btn + "</button>"
+            : "") +
+          "</div></div>";
+      }
+
+      function openClaim(id) {
+        state.openClaimId = id;
+        renderClaimModal();
+        $("claim-modal").classList.add("visible");
+      }
+
+      function closeClaim() {
+        state.openClaimId = null;
+        $("claim-modal").classList.remove("visible");
+      }
+
+      /* ---------- status checks ---------- */
+      function applySweepResult(c, result) {
+        c.status = result.status;
+        c.statusNote = result.statusNote;
+        c.estPay = result.estPay;
+        c.lastChecked = "Just now";
+        if (result.tlAdd) c.timeline.push(result.tlAdd);
+        if (result.pay) {
+          state.confirmed += result.pay;
+        }
+        if (result.makesStuck && c.stuck) {
+          c.stuck.discovered = true;
+        }
+        if (result.activity) logActivity(result.activity);
+        c.checked = true;
+      }
+
+      function checkOne(id) {
+        const c = claims.find((x) => x.id === id);
+        if (!c || c.status === "paid") return;
+        const prev = c.status;
+        c.status = "checking";
+        renderAll();
+        if (state.openClaimId === id) renderClaimModal();
+        setTimeout(() => {
+          if (c.sweep && !c.checked) {
+            applySweepResult(c, c.sweep);
+          } else {
+            c.status = prev;
+            c.lastChecked = "Just now";
+            c.timeline.push({
+              d: "Jul 13",
+              t: "Status check — no change; still " +
+                (prev === "pended"
+                  ? "pended"
+                  : prev === "filing"
+                  ? "unadjudicated at Guardian"
+                  : prev === "lost"
+                  ? "not on file at the payer"
+                  : "in process"),
+              k: "",
+            });
+          }
+          renderAll();
+          if (state.openClaimId === id) renderClaimModal();
+        }, 1100);
+      }
+
+      function sweepAll() {
+        if (state.sweeping) return;
+        state.sweeping = true;
+        const btn = $("sweep-btn");
+        btn.disabled = true;
+        btn.textContent = "Sweeping payers…";
+        logActivity("Status sweep started — checking every outstanding claim");
+
+        const targets = claims.filter(
+          (c) => c.status !== "paid" && !c.checked && c.sweep
+        );
+        const noResult = claims.filter(
+          (c) => c.status !== "paid" && !c.checked && !c.sweep
+        );
+
+        // claims without a scripted result briefly show as checking too
+        noResult.forEach((c) => {
+          c.prevStatus = c.status;
+          c.status = "checking";
+        });
+        renderAll();
+
+        let payments = 0;
+        let denials = 0;
+        targets.forEach((c, i) => {
+          setTimeout(() => {
+            c.prevStatus = c.status;
+            c.status = "checking";
+            renderAll();
+            setTimeout(() => {
+              applySweepResult(c, c.sweep);
+              if (c.sweep.pay) payments++;
+              if (c.sweep.status === "denied") denials++;
+              renderAll();
+              if (state.openClaimId === c.id) renderClaimModal();
+            }, 800);
+          }, i * 550);
+        });
+
+        const totalMs = targets.length * 550 + 1000;
+        setTimeout(() => {
+          noResult.forEach((c) => {
+            c.status = c.prevStatus;
+            c.lastChecked = "Just now";
+          });
+          renderAll();
+          btn.textContent = "Sweep complete ✓";
+          logActivity(
+            "Status sweep finished: " +
+              (targets.length + noResult.length) +
+              " claims checked · " + payments + " payments confirmed · " +
+              denials + " denial caught"
+          );
+          setTimeout(() => {
+            btn.disabled = false;
+            btn.textContent = "Run status sweep";
+            state.sweeping = false;
+          }, 1600);
+        }, totalMs);
+      }
+
+      /* ---------- stuck fixes ---------- */
+      function fixClaim(id) {
+        const c = claims.find((x) => x.id === id);
+        if (!c || !c.stuck || c.stuck.resolved || c.stuck.working || c.stuck.sent)
+          return;
+        const s = c.stuck;
+        s.working = true;
+        renderAll();
+        setTimeout(() => {
+          s.working = false;
+          if (s.delayed) {
+            // two-step: text goes out, patient replies later
+            s.sent = true;
+            c.status = "sent";
+            c.statusNote = "COB form texted to patient — awaiting reply";
+            c.timeline.push({
+              d: "Jul 13",
+              t: "COB form texted to Linda with secure link",
+              s: "Approved by front desk · nudge scheduled in 48h",
+              k: "",
+            });
+            logActivity("C-2075: COB form texted to Linda Tran");
+            renderAll();
+            if (state.openClaimId === id) renderClaimModal();
+            setTimeout(() => {
+              s.sent = false;
+              s.resolved = true;
+              c.status = s.newStatus;
+              c.statusNote = s.newStatusNote;
+              c.lastChecked = "Just now";
+              c.timeline.push({
+                d: "Jul 13",
+                t: "Patient replied — no other coverage · COB filed · pend released",
+                k: "good",
+              });
+              logActivity(s.activity);
+              renderAll();
+              if (state.openClaimId === id) renderClaimModal();
+            }, 9000);
+          } else {
+            s.resolved = true;
+            c.status = s.newStatus;
+            c.statusNote = s.newStatusNote;
+            c.lastChecked = "Just now";
+            c.timeline.push({
+              d: "Jul 13",
+              t: s.resolvedTitle.replace(" ✓", ""),
+              s: s.newStatusNote,
+              k: "good",
+            });
+            logActivity(s.activity);
+            renderAll();
+            if (state.openClaimId === id) renderClaimModal();
+          }
+        }, 1400);
+      }
+
+      /* ---------- tabs ---------- */
+      function switchTab(name) {
+        document.querySelectorAll(".topnav button").forEach((b) => {
+          b.classList.toggle("active", b.dataset.tab === name);
+        });
+        document.querySelectorAll(".panel").forEach((p) => {
+          p.classList.toggle("active", p.id === "panel-" + name);
+        });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      /* ---------- tour ---------- */
+      const tourSteps = [
+        {
+          title: "The gap this product fills",
+          body:
+            "A claim leaves the office (ChartPilot) and a payment eventually arrives (AutoPost) — but for the weeks in between, nobody is watching. ClaimPilot owns that middle. This worklist is every claim currently sitting with a payer, sorted by dollars at risk.",
+          tab: "queue",
+        },
+        {
+          title: "A week of phone calls, one click",
+          body:
+            "Following up on one claim by phone takes 20–40 minutes. Hit \"Run status sweep\" and ClaimPilot checks every claim with every payer at once — watch two payments get confirmed and a denial get caught in the same pass.",
+          tab: "queue",
+        },
+        {
+          title: "Every claim has a file",
+          body:
+            "This is Peter's claim — 83 of Guardian's 90 filing days used. The timeline shows every touch since the date of service, and the filing bar shows exactly how close this is to becoming a write-off. That's the alarm nobody's spreadsheet rings.",
+          tab: "queue",
+          openClaim: "c11",
+        },
+        {
+          title: "Stuck claims arrive with the fix",
+          body:
+            "Pends, lost claims, filing risks — each one shows up diagnosed, with the next step already prepared: x-rays staged from the chart, COB forms pre-filled, resubmission proof attached. Your biller makes decisions, not phone calls.",
+          tab: "stuck",
+        },
+        {
+          title: "Denials don't stop here",
+          body:
+            "Run the status sweep and Humana's bundling denial on Devon's SRP lands in this queue with the perio charting already bundled as evidence. One click hands it to AppealPilot — that's where the suite clicks together.",
+          tab: "stuck",
+        },
+        {
+          title: "The robot's schedule, your rules",
+          body:
+            "Claims get checked on a cadence that tightens with age and dollar amount. Trust controls decide what ClaimPilot may do alone — resubmit lost claims, attach x-rays — and what always waits for a human, like texting a patient.",
+          tab: "automation",
+        },
+        {
+          title: "The slide for the practice owner",
+          body:
+            "Days-in-AR down from 38 to 22, fifteen phone hours back, zero filing write-offs, and a payer scorecard that shows who pends everything. This is what the office manager shows the owner at month-end.",
+          tab: "insights",
+        },
+        {
+          title: "Where it sits in the suite",
+          body:
+            "VerifyPilot verifies before the visit, ChartPilot gets the claim out, ClaimPilot watches it until it pays, AutoPost posts the payment, AppealPilot fights the denials. The sidebar map shows the loop — ClaimPilot was the missing middle.",
+          tab: "queue",
+        },
+      ];
+      let tourIdx = -1;
+
+      function showTour(i) {
+        tourIdx = i;
+        if (i < 0 || i >= tourSteps.length) {
+          $("tour").classList.remove("visible");
+          closeClaim();
+          return;
+        }
+        const s = tourSteps[i];
+        if (s.tab) switchTab(s.tab);
+        if (s.openClaim) {
+          openClaim(s.openClaim);
+        } else {
+          closeClaim();
+        }
+        $("tour-title").textContent = s.title;
+        $("tour-body").textContent = s.body;
+        $("tour-count").textContent = i + 1 + " of " + tourSteps.length;
+        $("tour-back").style.visibility = i === 0 ? "hidden" : "visible";
+        $("tour-next").textContent =
+          i === tourSteps.length - 1 ? "Finish" : "Next";
+        $("tour").classList.add("visible");
+      }
+
+      /* ---------- events ---------- */
+      document.querySelectorAll(".topnav button").forEach((b) => {
+        b.addEventListener("click", () => switchTab(b.dataset.tab));
+      });
+
+      $("sweep-btn").addEventListener("click", sweepAll);
+      $("claim-close").addEventListener("click", closeClaim);
+      $("claim-modal").addEventListener("click", (e) => {
+        if (e.target === $("claim-modal")) closeClaim();
+      });
+
+      document.body.addEventListener("click", (e) => {
+        const openBtn = e.target.closest("[data-open]");
+        if (openBtn) {
+          e.stopPropagation();
+          openClaim(openBtn.dataset.open);
+          return;
+        }
+        const fixBtn = e.target.closest("[data-fix]");
+        if (fixBtn) {
+          e.stopPropagation();
+          fixClaim(fixBtn.dataset.fix);
+          return;
+        }
+        const checkBtn = e.target.closest("[data-check]");
+        if (checkBtn) {
+          e.stopPropagation();
+          checkOne(checkBtn.dataset.check);
+          return;
+        }
+        const workBtn = e.target.closest("[data-work]");
+        if (workBtn) {
+          e.stopPropagation();
+          switchTab("stuck");
+          return;
+        }
+        const row = e.target.closest("tr[data-claim]");
+        if (row && !e.target.closest("button")) {
+          openClaim(row.dataset.claim);
+        }
+        const toggle = e.target.closest("[data-rule]");
+        if (toggle) {
+          const r = trustRules[+toggle.dataset.rule];
+          r.on = !r.on;
+          renderRules();
+          logActivity(
+            'Trust control ' + (r.on ? "enabled" : "disabled") + ": " + r.label
+          );
+        }
+      });
+
+      $("tour-btn").addEventListener("click", () => showTour(0));
+      $("tour-next").addEventListener("click", () => {
+        if (tourIdx >= tourSteps.length - 1) showTour(-1);
+        else showTour(tourIdx + 1);
+      });
+      $("tour-back").addEventListener("click", () => showTour(tourIdx - 1));
+
+      /* ---------- auto event: the cadence works alone ---------- */
+      setTimeout(() => {
+        const c = claims.find((x) => x.id === "c12");
+        if (c && c.status === "inprocess" && !state.autoFired) {
+          state.autoFired = true;
+          applySweepResult(c, c.autoEvent);
+          renderAll();
+          if (state.openClaimId === c.id) renderClaimModal();
+        }
+      }, 22000);
+
+      /* ---------- init ---------- */
+      renderRules();
+      renderAll();
+      logActivity("Timely-filing alarm: C-1798 (Guardian) at 83 of 90 days — escalation prepped", "6:15 AM");
+      logActivity("Overnight sweep: C-1811 still not on file at Delta — resubmission package assembled", "6:15 AM");
+      logActivity("Synced 12 open claims from Dentrix · filing clocks updated", "6:00 AM");
+
+      /* ---------- suite deep-linking (used when embedded in PracticePilot) ---------- */
+      function applySuiteHash() {
+        const tab = (location.hash.match(/tab=([\w-]+)/) || [])[1];
+        if (tab && document.querySelector('.topnav button[data-tab="' + tab + '"]')) {
+          switchTab(tab);
+        }
+        const cid = (location.hash.match(/claim=([\w-]+)/) || [])[1];
+        if (cid && claims.some((c) => c.id === cid)) openClaim(cid);
+      }
+      window.addEventListener("hashchange", applySuiteHash);
+      applySuiteHash();
+    </script>
+  </body>
+</html>

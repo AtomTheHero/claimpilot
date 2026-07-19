@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ClaimPilot | Dental claims tracking &amp; insurance AR follow-up, on autopilot</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #fafbfc;
+        --surface: #ffffff;
+        --text: #0c1222;
+        --muted: #5c6578;
+        --border: #e8ecf2;
+        --accent: #1e4d7b;
+        --accent-hover: #163a5f;
+        --ice: #e8f4fc;
+        --ice-dark: #c5dff0;
+        --green: #059669;
+        --radius: 14px;
+        --shadow: 0 1px 2px rgba(12, 18, 34, 0.04),
+          0 8px 24px rgba(12, 18, 34, 0.06);
+        --font: "DM Sans", system-ui, sans-serif;
+        --serif: "Instrument Serif", Georgia, serif;
+        --max: 1120px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        font-family: var(--font);
+        color: var(--text);
+        background: var(--bg);
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      em {
+        font-family: var(--serif);
+        font-style: italic;
+        font-weight: 400;
+        color: inherit;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .container {
+        max-width: var(--max);
+        margin: 0 auto;
+        padding: 0 1.5rem;
+      }
+
+      /* Nav */
+      .nav {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: rgba(250, 251, 252, 0.9);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .nav-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 4rem;
+        gap: 1rem;
+      }
+
+      .logo {
+        font-weight: 700;
+        font-size: 1.125rem;
+        letter-spacing: -0.03em;
+        color: var(--text);
+      }
+
+      .nav-links {
+        display: none;
+        gap: 2rem;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        color: var(--muted);
+      }
+
+      .nav-links a:hover {
+        color: var(--text);
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.65rem 1.25rem;
+        font-family: var(--font);
+        font-size: 0.9375rem;
+        font-weight: 600;
+        border-radius: 999px;
+        border: none;
+        cursor: pointer;
+        transition: background 0.15s, transform 0.15s;
+      }
+
+      .btn-primary {
+        background: var(--text);
+        color: #fff;
+      }
+
+      .btn-primary:hover {
+        background: var(--accent-hover);
+      }
+
+      .btn-outline {
+        background: transparent;
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+
+      .btn-outline:hover {
+        border-color: var(--muted);
+      }
+
+      .btn-lg {
+        padding: 0.85rem 1.75rem;
+        font-size: 1rem;
+      }
+
+      @media (min-width: 768px) {
+        .nav-links {
+          display: flex;
+        }
+      }
+
+      /* Hero */
+      .hero {
+        padding: 4rem 0 3rem;
+        text-align: center;
+      }
+
+      .hero h1 {
+        margin: 0 auto 1.25rem;
+        max-width: 20ch;
+        font-size: clamp(2.5rem, 6vw, 3.75rem);
+        font-weight: 600;
+        line-height: 1.08;
+        letter-spacing: -0.04em;
+      }
+
+      .hero .sub {
+        margin: 0 auto 2rem;
+        max-width: 38rem;
+        font-size: 1.125rem;
+        color: var(--muted);
+        line-height: 1.65;
+      }
+
+      .hero-cta {
+        margin-bottom: 2rem;
+      }
+
+      .trust-pills {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.5rem 1.5rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--muted);
+      }
+
+      .trust-pills span::before {
+        content: "✓ ";
+        color: var(--accent);
+        font-weight: 700;
+      }
+
+      /* Stats */
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1px;
+        background: var(--border);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+        margin: 3rem 0 0;
+        box-shadow: var(--shadow);
+      }
+
+      @media (min-width: 640px) {
+        .stats {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+
+      .stat {
+        background: var(--surface);
+        padding: 1.5rem 1.25rem;
+        text-align: center;
+      }
+
+      .stat-value {
+        display: block;
+        font-size: 1.75rem;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        color: var(--text);
+        line-height: 1.2;
+      }
+
+      .stat-label {
+        display: block;
+        margin-top: 0.35rem;
+        font-size: 0.8125rem;
+        color: var(--muted);
+        line-height: 1.4;
+      }
+
+      /* Sections */
+      .section {
+        padding: 4.5rem 0;
+      }
+
+      .section-alt {
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .eyebrow {
+        display: block;
+        margin-bottom: 0.75rem;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--accent);
+      }
+
+      .section h2 {
+        margin: 0 0 1rem;
+        font-size: clamp(1.75rem, 4vw, 2.5rem);
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        line-height: 1.15;
+        max-width: 24ch;
+      }
+
+      .section-intro {
+        margin: 0 0 2.5rem;
+        max-width: 40rem;
+        color: var(--muted);
+        font-size: 1.0625rem;
+      }
+
+      /* Cards */
+      .cards {
+        display: grid;
+        gap: 1.5rem;
+      }
+
+      @media (min-width: 768px) {
+        .cards {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      .cards-3 {
+        display: grid;
+        gap: 1.5rem;
+      }
+
+      @media (min-width: 900px) {
+        .cards-3 {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 2rem;
+        box-shadow: var(--shadow);
+      }
+
+      .card h3 {
+        margin: 0 0 0.75rem;
+        font-size: 1.25rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+
+      .card > p {
+        margin: 0 0 1.25rem;
+        color: var(--muted);
+        font-size: 0.9375rem;
+      }
+
+      .card ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .card li {
+        position: relative;
+        padding-left: 1.35rem;
+        margin-bottom: 0.65rem;
+        font-size: 0.9375rem;
+        color: var(--muted);
+      }
+
+      .card li::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0.55em;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--ice-dark);
+        border: 2px solid var(--accent);
+      }
+
+      .card.featured {
+        background: linear-gradient(135deg, var(--ice) 0%, var(--surface) 100%);
+        border-color: var(--ice-dark);
+      }
+
+      /* Steps */
+      .steps-grid {
+        display: grid;
+        gap: 2rem;
+      }
+
+      @media (min-width: 768px) {
+        .steps-grid {
+          grid-template-columns: repeat(3, 1fr);
+          gap: 2.5rem;
+        }
+      }
+
+      .step-card .step-num {
+        display: block;
+        margin-bottom: 1rem;
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: var(--accent);
+        letter-spacing: 0.05em;
+      }
+
+      .step-card h3 {
+        margin: 0 0 0.5rem;
+        font-size: 1.125rem;
+        font-weight: 600;
+      }
+
+      .step-card p {
+        margin: 0;
+        font-size: 0.9375rem;
+        color: var(--muted);
+      }
+
+      /* Demo showcase */
+      .demo-showcase {
+        display: grid;
+        gap: 2.5rem;
+        align-items: center;
+      }
+
+      @media (min-width: 900px) {
+        .demo-showcase {
+          grid-template-columns: 1fr 1.1fr;
+        }
+      }
+
+      .demo-showcase ul {
+        margin: 1.25rem 0 1.5rem;
+        padding: 0;
+        list-style: none;
+      }
+
+      .demo-showcase li {
+        position: relative;
+        padding-left: 1.35rem;
+        margin-bottom: 0.65rem;
+        font-size: 0.9375rem;
+        color: var(--muted);
+      }
+
+      .demo-showcase li::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0.55em;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--ice-dark);
+        border: 2px solid var(--accent);
+      }
+
+      .demo-preview {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1.25rem;
+        box-shadow: var(--shadow);
+      }
+
+      .demo-preview-label {
+        font-size: 0.6875rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        margin-bottom: 0.75rem;
+      }
+
+      .demo-preview-strip {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.5rem;
+        padding: 0.85rem;
+        background: linear-gradient(135deg, #0c1222 0%, #1e4d7b 100%);
+        border-radius: 10px;
+        color: #fff;
+        margin-bottom: 0.75rem;
+      }
+
+      @media (min-width: 480px) {
+        .demo-preview-strip {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+
+      .demo-preview-strip div strong {
+        display: block;
+        font-size: 1rem;
+        color: #6ee7b7;
+      }
+
+      .demo-preview-strip div span {
+        font-size: 0.625rem;
+        opacity: 0.75;
+      }
+
+      .demo-preview-table {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        font-size: 0.6875rem;
+      }
+
+      .demo-preview-table div {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr 0.9fr;
+        gap: 0.5rem;
+        padding: 0.45rem 0.65rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .demo-preview-table div:last-child {
+        border-bottom: none;
+      }
+
+      .demo-preview-table .head {
+        background: var(--bg);
+        font-weight: 600;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      /* CTA band */
+      .cta-band {
+        text-align: center;
+        padding: 5rem 0;
+        background: var(--text);
+        color: #fff;
+      }
+
+      .cta-band h2 {
+        max-width: none;
+        color: #fff;
+        margin-bottom: 0.75rem;
+      }
+
+      .cta-band p {
+        margin: 0 auto 2rem;
+        max-width: 32rem;
+        color: rgba(255, 255, 255, 0.75);
+        font-size: 1.0625rem;
+      }
+
+      .cta-band .btn-primary {
+        background: #fff;
+        color: var(--text);
+      }
+
+      .cta-band .btn-primary:hover {
+        background: var(--ice);
+      }
+
+      /* Waitlist form */
+      .waitlist-wrap {
+        max-width: 28rem;
+        margin: 2.5rem auto 0;
+        text-align: left;
+        background: var(--surface);
+        border-radius: var(--radius);
+        padding: 2rem;
+        box-shadow: var(--shadow);
+        color: var(--text);
+      }
+
+      .waitlist-wrap label {
+        display: block;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        margin-bottom: 0.35rem;
+        color: var(--text);
+      }
+
+      .waitlist-wrap input,
+      .waitlist-wrap textarea {
+        width: 100%;
+        margin-bottom: 1rem;
+        padding: 0.7rem 0.85rem;
+        font: inherit;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--bg);
+      }
+
+      .waitlist-wrap input:focus,
+      .waitlist-wrap textarea:focus {
+        outline: 2px solid var(--ice-dark);
+        border-color: var(--accent);
+      }
+
+      .waitlist-wrap button[type="submit"] {
+        width: 100%;
+        padding: 0.85rem;
+        font: inherit;
+        font-weight: 600;
+        font-size: 1rem;
+        color: #fff;
+        background: var(--text);
+        border: none;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+
+      .waitlist-wrap button[type="submit"]:hover {
+        background: var(--accent-hover);
+      }
+
+      .waitlist-wrap button[type="submit"]:disabled {
+        opacity: 0.7;
+        cursor: wait;
+      }
+
+      .success {
+        display: none;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        border-radius: 10px;
+        color: #065f46;
+        font-size: 0.9375rem;
+      }
+
+      .success.visible,
+      .success[data-fs-active] {
+        display: block;
+      }
+
+      .error {
+        display: none;
+        margin-bottom: 1rem;
+        padding: 1rem;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        border-radius: 10px;
+        color: #991b1b;
+        font-size: 0.9375rem;
+      }
+
+      .error.visible {
+        display: block;
+      }
+
+      [data-fs-error]:not(:empty) {
+        display: block;
+        font-size: 0.8125rem;
+        color: #991b1b;
+        margin: -0.5rem 0 0.75rem;
+      }
+
+      .form-note {
+        margin-top: 1rem;
+        font-size: 0.75rem;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      /* Footer */
+      footer {
+        padding: 3rem 0 2rem;
+        border-top: 1px solid var(--border);
+        background: var(--surface);
+      }
+
+      .footer-grid {
+        display: grid;
+        gap: 2rem;
+      }
+
+      @media (min-width: 640px) {
+        .footer-grid {
+          grid-template-columns: 2fr 1fr 1fr;
+        }
+      }
+
+      .footer-brand p {
+        margin: 0.5rem 0 0;
+        font-size: 0.875rem;
+        color: var(--muted);
+        max-width: 22rem;
+      }
+
+      .footer-col h4 {
+        margin: 0 0 0.75rem;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+
+      .footer-col a {
+        display: block;
+        font-size: 0.9375rem;
+        color: var(--text);
+        margin-bottom: 0.5rem;
+      }
+
+      .footer-col a:hover {
+        color: var(--accent);
+      }
+
+      .footer-bottom {
+        margin-top: 2.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border);
+        font-size: 0.8125rem;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="nav" aria-label="Main">
+      <div class="container nav-inner">
+        <a href="#" class="logo">ClaimPilot</a>
+        <div class="nav-links">
+          <a href="#features">What It Does</a>
+          <a href="#how">How It Works</a>
+          <a href="#demo">Interactive Demo</a>
+          <a href="#waitlist">Get Started</a>
+        </div>
+        <a href="demo.html" class="btn btn-outline" style="margin-right: 0.5rem"
+          >Live Demo</a
+        >
+        <a href="#waitlist" class="btn btn-primary">Get Started</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div class="container">
+        <h1>
+          No claim goes <em>missing</em><br />
+          on your watch again.
+        </h1>
+        <p class="sub">
+          Between the day a claim goes out and the day the payment lands,
+          claims sit in payer limbo — and that's where practices lose real
+          money. ClaimPilot status-checks every outstanding claim
+          automatically, works the stuck ones with a clear next step, and
+          sounds the alarm before a timely-filing deadline turns a claim into
+          a write-off.
+        </p>
+        <div class="hero-cta" style="display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center">
+          <a href="demo.html" class="btn btn-primary btn-lg">Try the demo</a>
+          <a href="#waitlist" class="btn btn-outline btn-lg">Talk to an Expert</a>
+        </div>
+        <div class="trust-pills">
+          <span>Reads open claims from Dentrix</span>
+          <span>Status checks without phone calls</span>
+          <span>Timely-filing deadlines guarded</span>
+        </div>
+
+        <div class="stats" aria-label="Key metrics">
+          <div class="stat">
+            <span class="stat-value">20–40 min</span>
+            <span class="stat-label">per payer phone call your staff never makes*</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value">Every</span>
+            <span class="stat-label">outstanding claim status-checked on a schedule</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value">Zero</span>
+            <span class="stat-label">claims written off to missed filing deadlines</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value">Days</span>
+            <span class="stat-label">shaved off insurance AR, visible weekly</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section id="demo" class="section section-alt">
+      <div class="container demo-showcase">
+        <div>
+          <span class="eyebrow">Interactive demo</span>
+          <h2>Watch a week of payer phone calls become <em>one click.</em></h2>
+          <p class="section-intro" style="margin-bottom: 0">
+            Walk through a live product demo: the prioritized claims worklist,
+            a one-click status sweep across every payer, stuck claims resolved
+            with their next step already prepared, and a denial routed to
+            appeal with evidence attached. Sample data only; no login
+            required.
+          </p>
+          <ul>
+            <li>
+              <strong>Work queue:</strong> every outstanding claim, aged and
+              prioritized by dollars at risk
+            </li>
+            <li>
+              <strong>Status sweep:</strong> one click checks every claim with
+              its payer — no hold music
+            </li>
+            <li>
+              <strong>Stuck claims:</strong> pends, info requests, and lost
+              claims with the fix one button away
+            </li>
+          </ul>
+          <a href="demo.html" class="btn btn-primary btn-lg">Open live demo</a>
+        </div>
+        <div class="demo-preview" aria-hidden="true">
+          <div class="demo-preview-label">Preview · ClaimPilot demo</div>
+          <div class="demo-preview-strip">
+            <div><strong>$8,538</strong><span>Insurance AR tracked</span></div>
+            <div><strong>12</strong><span>Claims outstanding</span></div>
+            <div><strong>4</strong><span>Need action</span></div>
+            <div><strong>83 days</strong><span>Oldest claim — flagged</span></div>
+          </div>
+          <div class="demo-preview-table">
+            <div class="head"><span>Claim</span><span>Payer</span><span>Status</span></div>
+            <div><span>C-1798 · P. Okonkwo</span><span>Guardian</span><span style="color:#991b1b">Filing limit 83/90</span></div>
+            <div><span>C-1987 · M. Herrera</span><span>Cigna</span><span style="color:#b45309">Pended — x-rays</span></div>
+            <div><span>C-2042 · S. Rossi</span><span>UnitedHealthcare</span><span style="color:#059669">Payment 7/15 ✓</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="container">
+        <span class="eyebrow">What it does</span>
+        <h2>The gap between "claim sent" and "payment posted" — <em>covered.</em></h2>
+        <p class="section-intro">
+          Submission tools send the claim. Posting tools handle the payment.
+          Nobody watches the weeks in between — except the biller with a phone
+          wedged on her shoulder. ClaimPilot takes over that job.
+        </p>
+
+        <div class="cards-3">
+          <article class="card">
+            <h3>Automatic status checks</h3>
+            <p>
+              ClaimPilot pings every payer on a schedule — electronic status
+              requests where payers support them, portal checks where they
+              don't — so "where's that claim?" always has a current answer.
+            </p>
+            <ul>
+              <li>Every outstanding claim checked on a smart cadence</li>
+              <li>Older and larger claims checked more often</li>
+              <li>Estimated payment dates pulled from payer responses</li>
+              <li>Full status history logged per claim, timestamped</li>
+            </ul>
+          </article>
+
+          <article class="card featured">
+            <h3>Stuck claims, unstuck</h3>
+            <p>
+              When a claim pends, ClaimPilot doesn't just tell you — it
+              prepares the fix. The worklist shows what's wrong and the next
+              step is one button.
+            </p>
+            <ul>
+              <li>Payer wants x-rays? Attached from the chart and resent</li>
+              <li>COB pend? The patient gets a coverage form by text</li>
+              <li>"Claim not on file"? Resubmitted with submission proof</li>
+              <li>Denied? Routed to appeal with evidence bundled</li>
+              <li>Phone-only payer? A prepped call sheet, not a scavenger hunt</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <h3>Timely-filing guardian</h3>
+            <p>
+              Every payer has a filing deadline, and every missed one is a
+              100% write-off. ClaimPilot tracks the clock on every claim from
+              day one.
+            </p>
+            <ul>
+              <li>Per-payer filing limits tracked automatically</li>
+              <li>Escalation alarms before deadlines, not after</li>
+              <li>Proof of original submission preserved for disputes</li>
+              <li>Insurance AR aging and days-in-AR trends, weekly</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="how" class="section section-alt">
+      <div class="container">
+        <span class="eyebrow">How it works</span>
+        <h2>Three steps to an AR report you <em>trust.</em></h2>
+        <p class="section-intro">
+          Built for the biller who currently keeps this entire process in a
+          spreadsheet and her own memory.
+        </p>
+
+        <div class="steps-grid">
+          <article class="step-card">
+            <span class="step-num">01</span>
+            <h3>Connect Dentrix</h3>
+            <p>
+              ClaimPilot reads your outstanding claims, submission dates, and
+              payer list, and starts the filing-deadline clock on every claim.
+              Not on Dentrix? Run it standalone.
+            </p>
+          </article>
+          <article class="step-card">
+            <span class="step-num">02</span>
+            <h3>Claims get watched</h3>
+            <p>
+              Every claim is status-checked on a schedule that tightens as
+              claims age. Pends, denials, and lost claims surface the day they
+              happen — not when someone finally calls.
+            </p>
+          </article>
+          <article class="step-card">
+            <span class="step-num">03</span>
+            <h3>Work only the exceptions</h3>
+            <p>
+              Most claims pay without a touch. The few that need a human show
+              up in one worklist, sorted by dollars at risk, with the next
+              action already prepared.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <span class="eyebrow">Why it matters</span>
+        <h2>Claims don't age like wine. They age like <em>write-offs.</em></h2>
+        <p class="section-intro">
+          The longer a claim sits, the less likely it ever pays: staff move
+          on, payers "lose" it, filing windows close. Most practices only
+          discover a stuck claim when someone finally runs an aging report —
+          weeks after the fix was easy.
+        </p>
+
+        <div class="cards">
+          <article class="card">
+            <h3>End the hold-music hours</h3>
+            <p>
+              Following up on one claim by phone takes 20 to 40 minutes of
+              menus and hold time. A practice with a normal claim volume burns
+              staff-days every month just asking payers "where is it?"
+            </p>
+            <ul>
+              <li>Status sweeps replace routine follow-up calls</li>
+              <li>Call sheets prepped for the payers that demand a phone call</li>
+              <li>Your biller works exceptions, not a call list</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <h3>Stop the silent write-offs</h3>
+            <p>
+              Missed filing deadlines, claims payers never received, pends
+              nobody answered — these quietly become write-offs that never had
+              to happen.
+            </p>
+            <ul>
+              <li>Filing-deadline alarms while there's still time to act</li>
+              <li>Lost claims resubmitted with proof of the original</li>
+              <li>Every pend answered while the claim is still young</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="waitlist" class="cta-band">
+      <div class="container">
+        <h2>Ready to stop calling payers for a living?</h2>
+        <p>
+          Join our early access pilot. We'll look at your aging report and
+          payer mix and show you exactly which claims ClaimPilot would be
+          working right now.
+        </p>
+        <a href="#waitlist-form" class="btn btn-primary btn-lg"
+          >Request Early Access</a
+        >
+
+        <div class="waitlist-wrap" id="waitlist-form">
+          <div
+            id="success"
+            class="success"
+            data-fs-success
+            role="status"
+            aria-live="polite"
+          ></div>
+          <p id="error" class="error" data-fs-error role="alert" aria-live="assertive"></p>
+
+          <form
+            id="waitlist-form-el"
+            action="https://formspree.io/f/mwvzzrgd"
+            method="POST"
+          >
+            <input
+              type="hidden"
+              name="_subject"
+              value="ClaimPilot waitlist signup"
+            />
+
+            <label for="name">Name *</label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              required
+              autocomplete="name"
+              placeholder="Jane Smith"
+              data-fs-field
+            />
+            <span data-fs-error="name"></span>
+
+            <label for="email">Work email *</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              required
+              autocomplete="email"
+              placeholder="you@practice.com"
+              data-fs-field
+            />
+            <span data-fs-error="email"></span>
+
+            <label for="practice">Practice name *</label>
+            <input
+              id="practice"
+              name="practice"
+              type="text"
+              required
+              placeholder="Lakeside Family Dental"
+              data-fs-field
+            />
+            <span data-fs-error="practice"></span>
+
+            <label for="pms">Practice management system (optional)</label>
+            <input
+              id="pms"
+              name="pms"
+              type="text"
+              placeholder="e.g. Dentrix, Eaglesoft, Open Dental"
+              data-fs-field
+            />
+            <span data-fs-error="pms"></span>
+
+            <label for="note">How can we help? (optional)</label>
+            <textarea
+              id="note"
+              name="note"
+              rows="3"
+              placeholder="Claims per month, current AR, biggest follow-up headaches…"
+              data-fs-field
+            ></textarea>
+            <span data-fs-error="note"></span>
+
+            <button type="submit" data-fs-submit-btn>Continue</button>
+          </form>
+          <p class="form-note">
+            Submissions go to Formspree. Do not include real patient information.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a href="#" class="logo">ClaimPilot</a>
+            <p>
+              Claims tracking and insurance AR follow-up on autopilot for
+              dental clinics. Every claim watched, every stuck one worked,
+              every deadline guarded.
+            </p>
+          </div>
+          <div class="footer-col">
+            <h4>Product</h4>
+            <a href="#features">What It Does</a>
+            <a href="#how">How It Works</a>
+            <a href="demo.html">Live Demo</a>
+            <a href="#waitlist">Get Started</a>
+          </div>
+          <div class="footer-col">
+            <h4>Contact</h4>
+            <a href="#waitlist">Request early access</a>
+          </div>
+        </div>
+        <p class="footer-bottom">
+          © 2026 ClaimPilot · Founded by Ethan Nguyen. All rights reserved.
+          <br />*Illustrative figures based on typical payer follow-up times;
+          demo uses sample data only.
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      window.formspree =
+        window.formspree ||
+        function () {
+          (formspree.q = formspree.q || []).push(arguments);
+        };
+
+      formspree("initForm", {
+        formElement: "#waitlist-form-el",
+        formId: "mwvzzrgd",
+        onSuccess: function (context) {
+          var form = context.form;
+          var success = document.getElementById("success");
+          var name = form.name.value.trim() || "there";
+          var email = form.email.value.trim();
+
+          form.style.display = "none";
+          success.textContent =
+            "Thanks, " +
+            name +
+            "! You're on the list. We'll reach out at " +
+            email +
+            " when pilot spots open.";
+          success.classList.add("visible");
+          success.setAttribute("data-fs-active", "");
+        },
+      });
+    </script>
+    <script src="https://unpkg.com/@formspree/ajax@1" defer></script>
+  </body>
+</html>
